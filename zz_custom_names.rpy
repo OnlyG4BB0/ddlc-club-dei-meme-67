@@ -245,6 +245,15 @@ init 999 python:
     }
     _is_ddlc_standard = not hasattr(store, "plus_persistent")
     if _is_ddlc_standard:
+        # Se l'utente ha installato una patch italiana (game/tl/italian), la attiva automaticamente!
+        try:
+            _has_tl_it = os.path.isdir(os.path.join(config.gamedir, "tl", "italian"))
+            if not _has_tl_it and hasattr(renpy, "known_languages"):
+                _has_tl_it = "italian" in renpy.known_languages()
+            if _has_tl_it and getattr(_preferences, "language", None) is None:
+                config.language = "italian"
+        except Exception:
+            pass
         try:
             _std_tr = renpy.game.script.translator.strings[None].translations
             for _ek, _iv in _MEME_STD_UI_IT.items():

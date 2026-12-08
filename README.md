@@ -21,8 +21,10 @@ Scarica il pacchetto completo pronto all'uso dalla sezione **Releases**:
 ## Contenuti della Modpack
 
 - **Launcher `.exe` in stile Doki Doki** (`DDLC_ClubDeiMeme67_Launcher.exe`, senza bisogno di Python):
+  - **Auto-Updater integrato da GitHub**: controlla automaticamente all'avvio se esiste una nuova Release e scarica/installa gli aggiornamenti (incluso il Launcher `.exe`) in 1 click!
   - Rilevamento automatico della cartella di DDLC / DDLC Plus!
   - Switch in 1 click tra **AVVIA MODDATA (Club dei Meme 67!)** e **AVVIA VANILLA (Originale)**
+  - **Installatore Patch ITA 1-click** (da file `.zip`) per chi gioca da DDLC Standard
   - Disinstallazione pulita in 1 click
 - **Dialoghi & Lore Italiana Brainrot/Meme**: riscritture e sostituzioni in tutto lo script del gioco.
 - **Personaggi, Pose, Espressioni, Scene CG & Mini-Sticker Chibi personalizzati** (inclusi tutti i CG speciali di storia e il minigioco delle poesie).
@@ -55,9 +57,9 @@ Scarica il pacchetto completo pronto all'uso dalla sezione **Releases**:
 Su **DDLC Standard (1.1.1)** il gioco base è in inglese, ma questa modpack include già:
 - **Menu, impostazioni, interfaccia, HUD, minigioco delle poesie e meme automaticamente in italiano**, più sostituzioni meme anche sulle battute inglesi.
 - **Vuoi tradurre in italiano anche tutti gli 8.000+ dialoghi base di DDLC Standard?**
-  1. Scarica la **Patch Italiana gratuita** (All-Ice Team / Project Magnus Opera): https://alliceteam.altervista.org/doki-doki-literature-club-pc-mac-patch-ita/ *(puoi aprirla anche dal pulsante **"Patch ITA Dialoghi"** nel nostro Launcher)*.
-  2. Copia la cartella `game` della patch dentro la cartella di DDLC Standard.
-  3. Torna nel nostro Launcher e clicca **AVVIA MODDATA**: tutte le riscritture meme italiane si attiveranno automaticamente sopra la traduzione!
+  1. Clicca **`♥ Patch ITA Dialoghi (DDLC Standard)`** nel nostro Launcher e premi **NO** per aprire la pagina ufficiale gratuita di *All-Ice Team*: https://alliceteam.altervista.org/doki-doki-literature-club-pc-mac-patch-ita/
+  2. Scarica lo ZIP della Patch ITA, poi riclicca **`♥ Patch ITA Dialoghi`** nel Launcher, premi **SÌ** e seleziona lo ZIP: il Launcher la installa automaticamente in 1 click!
+  3. Clicca **AVVIA MODDATA**: la traduzione italiana si attiva in automatico con tutti i nostri meme sopra!
 
 ## Come Disinstallare
 

@@ -11,8 +11,12 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
+import threading
 import tkinter as tk
+import urllib.request
 import webbrowser
+import zipfile
 from tkinter import filedialog, messagebox, ttk
 
 try:
@@ -35,6 +39,170 @@ MOD_FILES_DIR = os.path.join(BASE_DIR, "mod_files")
 MANIFEST_NAME = ".meme_mod_manifest.json"
 CONFIG_NAME = "meme_mod_config.json"
 STASH_DIR_NAME = ".meme_mod_disabled"
+
+APP_VERSION = "1.0.5"
+GITHUB_REPO = "OnlyG4BB0/ddlc-club-dei-meme-67"
+GITHUB_LATEST_API = f"https://api.github.com/repos/{GITHUB_REPO}/releases/latest"
+PATCH_ITA_URL = "https://alliceteam.altervista.org/doki-doki-literature-club-pc-mac-patch-ita/"
+
+
+def _parse_version_tuple(tag):
+    clean = str(tag or "").strip().lstrip("vV")
+    nums = []
+    for part in clean.split("."):
+        digits = "".join(ch for ch in part if ch.isdigit())
+        nums.append(int(digits) if digits else 0)
+    while len(nums) < 3:
+        nums.append(0)
+    return tuple(nums[:3])
+
+
+def _cleanup_old_exe():
+    if getattr(sys, "frozen", False):
+        old_exe = sys.executable + ".old"
+        if os.path.exists(old_exe):
+            try:
+                os.remove(old_exe)
+            except Exception:
+                pass
+
+
+def fetch_latest_release_info(timeout=8):
+    req = urllib.request.Request(
+        GITHUB_LATEST_API,
+        headers={
+            "User-Agent": f"DDLC-ClubDeiMeme67-Launcher/{APP_VERSION}",
+            "Accept": "application/vnd.github+json",
+        },
+    )
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        data = json.loads(resp.read().decode("utf-8", "replace"))
+    tag = data.get("tag_name", "")
+    zip_url = None
+    zip_size = 0
+    for asset in data.get("assets", []):
+        name = (asset.get("name") or "").lower()
+        if name.endswith(".zip"):
+            zip_url = asset.get("browser_download_url")
+            zip_size = int(asset.get("size") or 0)
+            break
+    return {
+        "tag": tag,
+        "version": tag.lstrip("vV"),
+        "title": data.get("name") or tag,
+        "notes": data.get("body") or "",
+        "html_url": data.get("html_url") or f"https://github.com/{GITHUB_REPO}/releases/latest",
+        "zip_url": zip_url,
+        "zip_size": zip_size,
+    }
+
+
+def apply_downloaded_update_zip(zip_path, progress_fn=None):
+    """Estrae lo ZIP della nuova release in BASE_DIR e auto-aggiorna anche il Launcher .exe!"""
+    updated_files = 0
+    exe_updated = False
+    is_frozen = getattr(sys, "frozen", False)
+    cur_exe = os.path.abspath(sys.executable) if is_frozen else None
+
+    with zipfile.ZipFile(zip_path, "r") as zf:
+        members = [m for m in zf.infolist() if not m.is_dir()]
+        total = max(1, len(members))
+        for idx, info in enumerate(members, 1):
+            parts = info.filename.replace("\\", "/").split("/")
+            # Rimuove la cartella radice DDLC_ClubDeiMeme67_Modpack/ se presente
+            if len(parts) > 1 and parts[0].lower().startswith("ddlc_clubdeimeme67"):
+                rel = "/".join(parts[1:])
+            else:
+                rel = "/".join(parts)
+            if not rel or ".." in rel.split("/"):
+                continue
+
+            dst = os.path.abspath(os.path.join(BASE_DIR, rel.replace("/", os.sep)))
+            if not dst.startswith(os.path.abspath(BASE_DIR)):
+                continue
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+
+            if is_frozen and os.path.normcase(dst) == os.path.normcase(cur_exe):
+                old_exe = cur_exe + ".old"
+                try:
+                    if os.path.exists(old_exe):
+                        os.remove(old_exe)
+                    os.rename(cur_exe, old_exe)
+                    with zf.open(info, "r") as src_f, open(cur_exe, "wb") as dst_f:
+                        shutil.copyfileobj(src_f, dst_f)
+                    exe_updated = True
+                    updated_files += 1
+                except Exception:
+                    # Fallback: salva come _new.exe se bloccato
+                    alt = cur_exe.replace(".exe", "_new.exe")
+                    with zf.open(info, "r") as src_f, open(alt, "wb") as dst_f:
+                        shutil.copyfileobj(src_f, dst_f)
+                    updated_files += 1
+            else:
+                with zf.open(info, "r") as src_f, open(dst, "wb") as dst_f:
+                    shutil.copyfileobj(src_f, dst_f)
+                updated_files += 1
+
+            if progress_fn and (idx % 8 == 0 or idx == total):
+                progress_fn(idx, total)
+
+    return updated_files, exe_updated
+
+
+def install_italian_patch_zip(target_folder, patch_zip_path, log_fn):
+    """Installa automaticamente un archivio ZIP della Patch Italiana dentro DDLC Standard."""
+    edition, desc = detect_ddlc_edition(target_folder)
+    if edition is None:
+        raise RuntimeError(desc)
+    game_dir = os.path.join(target_folder, "game")
+    copied = 0
+    with zipfile.ZipFile(patch_zip_path, "r") as zf:
+        members = [m for m in zf.infolist() if not m.is_dir()]
+        if not members:
+            raise RuntimeError("L'archivio ZIP selezionato è vuoto.")
+        for info in members:
+            norm = info.filename.replace("\\", "/")
+            parts = [p for p in norm.split("/") if p]
+            if not parts or ".." in parts:
+                continue
+            lower_parts = [p.lower() for p in parts]
+            # Ignora file leggimi/istruzioni fuori da game/
+            if "game" in lower_parts:
+                g_idx = lower_parts.index("game")
+                sub_parts = parts[g_idx + 1:]
+            elif any(p.endswith((".rpy", ".rpyc", ".rpa", ".ttf", ".otf")) for p in lower_parts) or "tl" in lower_parts:
+                sub_parts = parts
+            else:
+                continue
+            if not sub_parts:
+                continue
+            # Non sovrascrivere mai il nostro script della mod!
+            if sub_parts[-1].lower() in ("zz_custom_names.rpy", "zz_custom_names.rpyc"):
+                continue
+            dst = os.path.abspath(os.path.join(game_dir, *sub_parts))
+            if not dst.startswith(os.path.abspath(game_dir)):
+                continue
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            with zf.open(info, "r") as src_f, open(dst, "wb") as dst_f:
+                shutil.copyfileobj(src_f, dst_f)
+            copied += 1
+    if copied == 0:
+        raise RuntimeError("Nessun file di traduzione trovato nello ZIP (cerca una cartella 'game/' o file .rpy/.rpyc/.rpa).")
+    log_fn(f"Patch Italiana installata ({copied} file in game/)! Ora clicca AVVIA MODDATA~ ♥")
+    return copied
+
+
+def has_italian_patch_installed(target_folder):
+    if not target_folder:
+        return False
+    game_dir = os.path.join(target_folder, "game")
+    if os.path.isdir(os.path.join(game_dir, "tl", "italian")):
+        return True
+    # Alcune patch ITA su DDLC 1.1.1 aggiungono file .rpyc/.rpa italiani in game/
+    for marker in ("italiano.rpa", "italian.rpa", "script-ch0.rpyc", "script-ch0.rpy"):
+        if os.path.exists(os.path.join(game_dir, marker)):
+            return True
+    return False
 
 WIN_W = 1000
 WIN_H = 640
@@ -530,7 +698,8 @@ def make_ddlc_button(
 class ModpackLauncherApp(tk.Tk):
     def __init__(self):
         super().__init__()
-        self.title("♥ Doki Doki Club dei Meme 67! — Launcher ♥")
+        _cleanup_old_exe()
+        self.title(f"♥ Doki Doki Club dei Meme 67! — Launcher v{APP_VERSION} ♥")
         self.geometry(f"{WIN_W}x{WIN_H}")
         self.resizable(False, False)
         self.configure(bg=DDLC_BG)
@@ -545,8 +714,10 @@ class ModpackLauncherApp(tk.Tk):
         self.edition_var = tk.StringVar(value="♥ Seleziona cartella DDLC")
         self.state_var = tk.StringVar(value="★ Stato: --")
         self.dialogue_var = tk.StringVar(
-            value="\"Benvenuto nel Club dei Meme 67! Scegli se avviare la versione Moddata o quella Vanilla originale~\""
+            value=f"\"Benvenuto nel Club dei Meme 67 (v{APP_VERSION})! Scegli se avviare la versione Moddata o quella Vanilla originale~\""
         )
+        self.latest_release = None
+        self.updating = False
 
         self.opt_sprites = tk.BooleanVar(value=True)
         self.opt_dialogues = tk.BooleanVar(value=True)
@@ -556,6 +727,8 @@ class ModpackLauncherApp(tk.Tk):
         self._style_ttk()
         self._build_ui()
         self._refresh_edition()
+        # Controlla aggiornamenti su GitHub in background senza rallentare l'avvio
+        self.after(700, lambda: self._check_updates_async(silent=True))
 
     def _style_ttk(self):
         style = ttk.Style(self)
@@ -671,15 +844,23 @@ class ModpackLauncherApp(tk.Tk):
         r_act.pack(fill="x")
 
         make_ddlc_button(
-            r_act, "♡ Installa / Aggiorna", self._on_install,
+            r_act, "♡ Installa", self._on_install,
             bg="#ffe0f0", hover_bg="#ffb8de", fg="#9c185b",
-            font=("Comic Sans MS", 9, "bold"), padx=8, pady=6,
-        ).pack(side="left", fill="x", expand=True, padx=(0, 5))
+            font=("Comic Sans MS", 8, "bold"), padx=6, pady=6,
+        ).pack(side="left", fill="x", expand=True, padx=(0, 4))
+
+        self.update_btn_wrap = make_ddlc_button(
+            r_act, "↻ Aggiorna", lambda: self._on_update_click(),
+            bg="#ecfdf5", hover_bg="#d1fae5", fg="#047857", border="#6ee7b7",
+            font=("Comic Sans MS", 8, "bold"), padx=6, pady=6,
+        )
+        self.update_btn_wrap.pack(side="left", fill="x", expand=True, padx=(0, 4))
+        self.update_btn = self.update_btn_wrap.winfo_children()[0]
 
         make_ddlc_button(
-            r_act, "♪ BOOM!", self._test_boom,
+            r_act, "♪ BOOM", self._test_boom,
             bg="#fff3cc", hover_bg="#ffe28a", fg="#8c4800", border="#f5b841",
-            font=("Comic Sans MS", 9, "bold"), padx=10, pady=6,
+            font=("Comic Sans MS", 8, "bold"), padx=6, pady=6,
         ).pack(side="left")
 
         r_uninst = tk.Frame(c3, bg=DDLC_WHITE)
@@ -698,7 +879,7 @@ class ModpackLauncherApp(tk.Tk):
         # Mini credito DDLC style in basso a sinistra
         tk.Label(
             left,
-            text="♥ Compatibile con DDLC Plus! (1080p) & DDLC Normale (720p) ♥",
+            text=f"♥ v{APP_VERSION} • DDLC Plus! (1080p) & DDLC Normale (720p) ♥",
             font=("Segoe UI", 8, "italic"),
             fg=DDLC_TEXT_MUTED,
             bg=DDLC_BG,
@@ -809,22 +990,209 @@ class ModpackLauncherApp(tk.Tk):
             messagebox.showwarning("Cartella non valida", "Seleziona prima una cartella esistente.")
 
     def _open_ita_patch(self):
-        url = "https://alliceteam.altervista.org/doki-doki-literature-club-pc-mac-patch-ita/"
+        target = self.path_var.get().strip()
+        ans = messagebox.askyesnocancel(
+            "Patch Italiana Dialoghi (DDLC Standard) ♥",
+            "Su DDLC Standard i menu, il minigioco e i meme sono già in italiano,\n"
+            "ma i dialoghi base del gioco originale sono in inglese.\n\n"
+            "Vuoi INSTALLARE ora un file .ZIP della Patch Italiana che hai già scaricato?\n\n"
+            "• SÌ = Seleziona lo ZIP della Patch ITA e lo installo io in 1 click!\n"
+            "• NO = Apri la pagina ufficiale All-Ice Team per scaricarla gratis.\n"
+            "• ANNULLA = Chiudi.",
+        )
+        if ans is None:
+            return
+        if ans is False:
+            try:
+                webbrowser.open(PATCH_ITA_URL)
+            except Exception:
+                pass
+            self._say("Aperto il sito All-Ice Team! Scarica lo ZIP della Patch ITA, poi riclicca questo tasto e premi SÌ per installarlo in 1 click~")
+            return
+        zpath = filedialog.askopenfilename(
+            title="Seleziona il file .zip della Patch Italiana (All-Ice Team)",
+            filetypes=[("Archivi ZIP", "*.zip"), ("Tutti i file", "*.*")],
+        )
+        if not zpath:
+            return
         try:
-            webbrowser.open(url)
-        except Exception:
-            pass
-        self._say(
-            "Aperto il link della Patch ITA per DDLC Standard! Copia la cartella 'game' della patch in DDLC e poi clicca AVVIA MODDATA~"
+            count = install_italian_patch_zip(target, zpath, self._say)
+            self._refresh_edition()
+            messagebox.showinfo(
+                "Patch Italiana Installata! ♥",
+                f"Patch ITA installata correttamente ({count} file)!\n\n"
+                "Ora clicca 'AVVIA MODDATA' per giocare con tutti i dialoghi in italiano + tutti i nostri meme!",
+            )
+        except Exception as e:
+            self._say(f"Errore Patch ITA: {e}")
+            messagebox.showerror("Errore installazione Patch ITA", str(e))
+
+    def _check_updates_async(self, silent=True):
+        if self.updating:
+            return
+        def _worker():
+            try:
+                info = fetch_latest_release_info(timeout=7)
+                self.after(0, lambda: self._on_update_check_done(info, silent, None))
+            except Exception as exc:
+                self.after(0, lambda: self._on_update_check_done(None, silent, exc))
+        threading.Thread(target=_worker, daemon=True).start()
+
+    def _on_update_check_done(self, info, silent, err):
+        if err is not None or info is None:
+            if not silent:
+                self._say("Impossibile contattare GitHub per gli aggiornamenti (controlla la connessione).")
+                messagebox.showwarning("Controllo Aggiornamenti", f"Connessione a GitHub non riuscita:\n{err}")
+            return
+
+        self.latest_release = info
+        remote_v = _parse_version_tuple(info.get("tag"))
+        local_v = _parse_version_tuple(APP_VERSION)
+        has_new = remote_v > local_v
+
+        if has_new:
+            self.update_btn.configure(
+                text=f"★ v{info['version']}!",
+                bg="#fef08a",
+                fg="#854d0e",
+                activebackground="#fde047",
+            )
+            self.update_btn_wrap.configure(bg="#eab308")
+            self._say(f"Nuovo aggiornamento disponibile: {info['tag']}! Clicca '★ v{info['version']}!' per scaricarlo automaticamente~ ♥")
+            if not silent:
+                self._prompt_and_download_update(info)
+        else:
+            if not silent:
+                reinstall = messagebox.askyesno(
+                    "Modpack Aggiornata ♥",
+                    f"Hai già l'ultima versione ({info['tag']} / locale v{APP_VERSION})!\n\n"
+                    "Vuoi comunque riscaricare e aggiornare i file della modpack da GitHub?",
+                )
+                if reinstall:
+                    self._start_download_update(info)
+                else:
+                    self._say(f"Sei già all'ultima versione (v{APP_VERSION})! Tutto pronto bro~ ♥")
+
+    def _on_update_click(self):
+        if self.updating:
+            self._say("Sto già scaricando l'aggiornamento, aspetta un secondo~")
+            return
+        if self.latest_release and _parse_version_tuple(self.latest_release.get("tag")) > _parse_version_tuple(APP_VERSION):
+            self._prompt_and_download_update(self.latest_release)
+        else:
+            self._say("Controllo se ci sono nuovi aggiornamenti su GitHub...")
+            self._check_updates_async(silent=False)
+
+    def _prompt_and_download_update(self, info):
+        mb = (info.get("zip_size") or 0) / (1024 * 1024)
+        size_txt = f" (~{mb:.1f} MB)" if mb > 0 else ""
+        notes = (info.get("notes") or "").strip()
+        if len(notes) > 360:
+            notes = notes[:357] + "..."
+        msg = (
+            f"È disponibile una nuova versione: {info['tag']}{size_txt}\n"
+            f"(Versione attuale: v{APP_VERSION})\n\n"
+            f"{notes}\n\n"
+            "Vuoi scaricare e installare l'aggiornamento automaticamente adesso?"
         )
-        messagebox.showinfo(
-            "Patch Italiana per DDLC Standard ♥",
-            "Su DDLC Standard i menu, il minigioco e i meme sono già in italiano!\n\n"
-            "Per avere TUTTI i dialoghi del gioco base in italiano:\n"
-            "1. Scarica la Patch ITA gratuita dalla pagina appena aperta (All-Ice Team).\n"
-            "2. Copia la cartella 'game' della patch nella tua cartella di DDLC.\n"
-            "3. Torna qui e clicca 'AVVIA MODDATA': tutti i nostri meme italiani si attiveranno sopra!",
-        )
+        if messagebox.askyesno("Aggiornamento Disponibile ♥", msg):
+            self._start_download_update(info)
+
+    def _start_download_update(self, info):
+        zip_url = info.get("zip_url")
+        if not zip_url:
+            webbrowser.open(info.get("html_url") or f"https://github.com/{GITHUB_REPO}/releases/latest")
+            return
+        self.updating = True
+        self.update_btn.configure(text="Download...", state="disabled")
+        self._say(f"Avvio download di {info['tag']} da GitHub...")
+
+        def _worker():
+            tmp_zip = os.path.join(tempfile.gettempdir(), "ddlc_clubdeimeme67_update.zip")
+            try:
+                req = urllib.request.Request(
+                    zip_url,
+                    headers={"User-Agent": f"DDLC-ClubDeiMeme67-Launcher/{APP_VERSION}"},
+                )
+                with urllib.request.urlopen(req, timeout=60) as resp, open(tmp_zip, "wb") as out_f:
+                    total = int(resp.headers.get("Content-Length") or info.get("zip_size") or 0)
+                    done = 0
+                    last_pct = -1
+                    while True:
+                        chunk = resp.read(131072)
+                        if not chunk:
+                            break
+                        out_f.write(chunk)
+                        done += len(chunk)
+                        if total > 0:
+                            pct = int(done * 100 / total)
+                            if pct != last_pct and (pct % 2 == 0 or pct == 100):
+                                last_pct = pct
+                                mb_d = done / (1024 * 1024)
+                                mb_t = total / (1024 * 1024)
+                                self.after(0, lambda p=pct, d=mb_d, t=mb_t: self._say(
+                                    f"Download {info['tag']} in corso... {p}% ({d:.1f} / {t:.1f} MB)"
+                                ))
+                        else:
+                            mb_d = done / (1024 * 1024)
+                            self.after(0, lambda d=mb_d: self._say(f"Download {info['tag']} in corso... {d:.1f} MB"))
+
+                self.after(0, lambda: self._say(f"Estrazione e installazione {info['tag']} in corso..."))
+                n_files, exe_updated = apply_downloaded_update_zip(
+                    tmp_zip,
+                    progress_fn=lambda i, t: self.after(0, lambda ii=i, tt=t: self._say(
+                        f"Estrazione file aggiornati... {ii}/{tt}"
+                    )),
+                )
+                try:
+                    os.remove(tmp_zip)
+                except Exception:
+                    pass
+                self.after(0, lambda: self._on_update_finished(info, n_files, exe_updated, None))
+            except Exception as exc:
+                self.after(0, lambda e=exc: self._on_update_finished(info, 0, False, e))
+
+        threading.Thread(target=_worker, daemon=True).start()
+
+    def _on_update_finished(self, info, n_files, exe_updated, err):
+        self.updating = False
+        self.update_btn.configure(state="normal")
+        if err is not None:
+            self.update_btn.configure(text="↻ Aggiorna")
+            self._say(f"Errore durante l'aggiornamento: {err}")
+            messagebox.showerror("Errore Aggiornamento", f"Impossibile completare l'aggiornamento:\n{err}")
+            return
+
+        # Se la mod è già installata nella cartella DDLC selezionata, la ri-sincronizza subito!
+        target = self.path_var.get().strip()
+        synced_game = False
+        if target and get_mod_state(target) == "modded":
+            try:
+                install_modpack(target, self._get_options(), self._say)
+                synced_game = True
+            except Exception:
+                pass
+
+        self.update_btn.configure(text="✓ Aggiornato", bg="#dcfce7", fg="#166534")
+        extra = "\nAnche i file dentro DDLC sono stati aggiornati automaticamente!" if synced_game else ""
+        self._say(f"Aggiornamento {info['tag']} completato ({n_files} file)! +1000 AURA ♥")
+        if exe_updated and getattr(sys, "frozen", False):
+            if messagebox.askyesno(
+                "Aggiornamento Completato! ♥",
+                f"Modpack e Launcher aggiornati a {info['tag']} ({n_files} file)!{extra}\n\n"
+                "Vuoi riavviare subito il nuovo Launcher aggiornato?",
+            ):
+                try:
+                    subprocess.Popen([sys.executable], cwd=BASE_DIR)
+                    self.destroy()
+                    return
+                except Exception:
+                    pass
+        else:
+            messagebox.showinfo(
+                "Aggiornamento Completato! ♥",
+                f"Modpack aggiornata a {info['tag']} ({n_files} file)!{extra}",
+            )
 
     def _test_boom(self):
         wav = os.path.join(MOD_FILES_DIR, "meme_sprites", "sfx", "sfx_vine_boom.wav")
@@ -849,8 +1217,9 @@ class ModpackLauncherApp(tk.Tk):
             self.edition_var.set(f"♥ {desc}")
             self.edition_lbl.configure(fg=DDLC_PINK_DARK)
         elif ed == "classic":
-            self.edition_var.set(f"♡ {desc}")
-            self.edition_lbl.configure(fg="#a64b00")
+            ita_badge = "Patch ITA: ✓" if has_italian_patch_installed(target) else "Patch ITA: non installata"
+            self.edition_var.set(f"♡ DDLC Normale • {ita_badge}")
+            self.edition_lbl.configure(fg="#047857" if has_italian_patch_installed(target) else "#a64b00")
         else:
             self.edition_var.set(f"! {desc}")
             self.edition_lbl.configure(fg="#c92a2a")
