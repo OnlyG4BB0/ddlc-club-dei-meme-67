@@ -29,303 +29,136 @@ init 999 python:
         except Exception:
             pass
 
-    # 1. Riscritture dialoghi + nomi + slang brainrot/67
+    # 1. Riscritture dialoghi pulite + lore coerente del Club dei Meme (leggibili, zero "word-salad")
     _meme_full_line_rules = (
         (
             re.compile(r"Vedo in lontananza una ragazza irritante che corre verso di me.*", re.IGNORECASE),
-            "Vedo in lontananza un soggetto con zero aura che corre verso di me sbracciandosi come se avesse appena perso una ranked.",
+            "Vedo in lontananza qualcuno che corre verso di me sbracciandosi come se avesse appena perso una ranked.",
         ),
         (
             re.compile(r"Mi sono di nuovo svegliata tardi!", re.IGNORECASE),
-            "Mi sono svegliato tardi di nuovo bro! -500 aura istantanei!",
+            "Mi sono svegliato tardi di nuovo... -500 aura già prima delle otto.",
         ),
         (
             re.compile(r"Stavolta ti ho raggiunto, però!", re.IGNORECASE),
-            "Stavolta ti ho preso però, velocità 1.9 TDI no cap!",
+            "Stavolta ti ho raggiunto però, motore 1.9 TDI in piena forma.",
         ),
         (
             re.compile(r"Già, ma solo perché ho deciso di fermarmi ad aspettare\.", re.IGNORECASE),
-            "Già, ma solo perché mi ero fermato a farmare aura sulle strisce.",
+            "Già, ma solo perché mi ero fermato ad aspettarti sulle strisce.",
         ),
         (
             re.compile(r"Che cattivo sei,\s*([^\!\?]+)\!", re.IGNORECASE),
-            r"Zero aura bro, che cattiveria \1! -1000 aura!",
+            r"Che cattiveria \1, così mi azzeri l'aura!",
         ),
         (
             re.compile(r"Te l'ho già detto, non m'interessa molto entrare in un Club\.", re.IGNORECASE),
-            "Bro te l'ho già detto, entrare in un Club mi azzera completamente l'aura.",
+            "Te l'ho già detto, entrare in un Club non fa proprio per me.",
         ),
         (
             re.compile(r"Prontooo\?\s*C'è nessunooo\?", re.IGNORECASE),
-            "OEEE BROOO? C'È QUALCUNO O SIETE TUTTI AFK?!",
+            "Prontooo? C'è qualcuno o siete tutti AFK?",
         ),
         (
             re.compile(r"La giornata a scuola è uguale a tutte le altre, e finisce in men che non si dica\.", re.IGNORECASE),
-            "La giornata nel bunker del Wi-Fi scorre con zero aura e 999ms di ping, finché finalmente suona la campanella.",
+            "La giornata a scuola scorre con 999ms di ping, finché finalmente suona la campanella.",
         ),
         (
             re.compile(r"Ti fidi di me, giusto\?", re.IGNORECASE),
-            "Trusta il processo bro, ti fidi della mia aura, giusto?",
-        ),
-        (
-            re.compile(r"Non farmi stare in pensiero\.\.\.", re.IGNORECASE),
-            "Non farmi perdere aura così bro...",
+            "Trusta il processo, ti fidi di me, giusto?",
         ),
         (
             re.compile(r"Però non ti prometto niente\.", re.IGNORECASE),
-            "Però zero promesse bro, dipende dal mio ping.",
+            "Però non ti prometto niente, dipende dal ping.",
         ),
         # Riscritture battute iconiche inglesi (DDLC Standard senza patch ITA)
         (
             re.compile(r"I see an annoying girl running toward me from the distance.*", re.IGNORECASE),
-            "Vedo in lontananza un soggetto con zero aura che corre verso di me sbracciandosi come se avesse appena perso una ranked.",
+            "Vedo in lontananza qualcuno che corre verso di me sbracciandosi come se avesse appena perso una ranked.",
         ),
         (
             re.compile(r"Heeeee+y+!+", re.IGNORECASE),
-            "OEEE BROOO!! FERMA TUTTO!!",
+            "Ehi! Aspettami!",
         ),
         (
             re.compile(r"I overslept again!", re.IGNORECASE),
-            "Mi sono svegliato tardi di nuovo bro! -500 aura istantanei!",
+            "Mi sono svegliato tardi di nuovo... -500 aura già prima delle otto.",
         ),
         (
             re.compile(r"But I caught you this time!", re.IGNORECASE),
-            "Stavolta ti ho preso però, velocità 1.9 TDI no cap!",
+            "Stavolta ti ho raggiunto però, motore 1.9 TDI in piena forma.",
         ),
         (
             re.compile(r"Maybe, but only because I decided to stop and wait for you\.", re.IGNORECASE),
-            "Già, ma solo perché mi ero fermato a farmare aura sulle strisce.",
-        ),
-        (
-            re.compile(r"Eee+h+, you say that like you were thinking about ignoring me!", re.IGNORECASE),
-            "Bro zero aura, parli come se volessi lasciarmi visualizzato! -1000 aura!",
+            "Già, ma solo perché mi ero fermato ad aspettarti sulle strisce.",
         ),
         (
             re.compile(r"I told you already, I'm really not interested in joining any clubs\.", re.IGNORECASE),
-            "Bro te l'ho già detto, entrare in un Club mi azzera completamente l'aura.",
+            "Te l'ho già detto, entrare in un Club non fa proprio per me.",
         ),
         (
             re.compile(r"The school day is as ordinary as ever, and it's over before I know it\.", re.IGNORECASE),
-            "La giornata nel bunker del Wi-Fi scorre con zero aura e 999ms di ping, finché finalmente suona la campanella.",
+            "La giornata a scuola scorre con 999ms di ping, finché finalmente suona la campanella.",
         ),
         (
             re.compile(r"Welcome to the Literature Club!", re.IGNORECASE),
-            "Benvenuto nel leggendario Club dei Meme 67! (+1000 aura)",
+            "Benvenuto nel Club dei Meme 67!",
         ),
         (
             re.compile(r"This game is not suitable for children.*", re.IGNORECASE),
-            "ATTENZIONE: questo modpack contiene 67, zero aura, tarantella napoletana e troppi panzerotti.",
+            "ATTENZIONE: questo modpack contiene 67, tarantella napoletana e panzerotti.",
         ),
     )
 
+    # Sostituzioni mirate e grammaticalmente pulite (solo nomi e oggetti/concetti chiave del Club)
     _meme_text_rules = (
+        # Nomi dei 4 personaggi (preserva sempre i file .chr)
         (re.compile(r"(?<![A-Za-z0-9_])Sayori(?!\.chr\b)(?![A-Za-z0-9_])", re.IGNORECASE), "Il pittore austriaco"),
         (re.compile(r"(?<![A-Za-z0-9_])Monika(?!\.chr\b)(?![A-Za-z0-9_])", re.IGNORECASE), "Stalin"),
         (re.compile(r"(?<![A-Za-z0-9_])Natsuki(?!\.chr\b)(?![A-Za-z0-9_])", re.IGNORECASE), "Mauzetung"),
         (re.compile(r"(?<![A-Za-z0-9_])Yuri(?!\.chr\b)(?![A-Za-z0-9_])", re.IGNORECASE), "BB Netanyahu"),
 
-        (re.compile(r"\bNon ci posso credere\b", re.IGNORECASE), "Bro impossibile, mi è appena crollata l'aura a -1000"),
-        (re.compile(r"\bVa bene, va bene\b", re.IGNORECASE), "Ok bro, ok bro, calmati che stai farmando aura"),
-        (re.compile(r"\bSul serio\?", re.IGNORECASE), "No cap fra?"),
-        (re.compile(r"\bDavvero\?", re.IGNORECASE), "Bro sei serio? Zero aura..."),
-        (re.compile(r"\bNon importa\b", re.IGNORECASE), "Ma chi se ne frega bro, zero aura"),
-        (re.compile(r"\bPer favore\b", re.IGNORECASE), "Ti prego bro non farmi perdere aura"),
-        (re.compile(r"\bBuongiorno\b", re.IGNORECASE), "Buongiornissimo bro, +1000 aura"),
-        (re.compile(r"\bHai ragione\b", re.IGNORECASE), "Stai cucinando bro, hai ragione"),
-        (re.compile(r"\bMi dispiace\b", re.IGNORECASE), "L clamorosa bro, -200 aura"),
-        (re.compile(r"\bNon lo so\b", re.IGNORECASE), "Boh fra, chiedi all'aura"),
-        (re.compile(r"\bÈ vero\b", re.IGNORECASE), "Fatti puri, zero cap"),
-        (re.compile(r"\bPenso che\b", re.IGNORECASE), "Secondo la mia lore"),
-        (re.compile(r"\bCredo che\b", re.IGNORECASE), "Senza cap, secondo me"),
-        (re.compile(r"\bScusami\b", re.IGNORECASE), "Chiedo venia bro (-50 aura)"),
-        (re.compile(r"\bScusa\b", re.IGNORECASE), "Scusa bro (-50 aura)"),
-        (re.compile(r"\bGrazie\b", re.IGNORECASE), "Bella bro (+100 aura)"),
-        (re.compile(r"\bAspetta\b", re.IGNORECASE), "Ferma tutto bro"),
-        (re.compile(r"\bAndiamo\b", re.IGNORECASE), "Si vola bro"),
-        (re.compile(r"\bFantastico\b", re.IGNORECASE), "Leggendario, aura infinita"),
-        (re.compile(r"\bIncredibile\b", re.IGNORECASE), "Bro ha cucinato troppo"),
-        (re.compile(r"\bImpossibile\b", re.IGNORECASE), "Skill issue clamoroso"),
-        (re.compile(r"\bPerfetto\b", re.IGNORECASE), "Cucinato alla perfezione (+500 aura)"),
-        (re.compile(r"\bCiao\b", re.IGNORECASE), "Bella fra"),
-
+        # Lore coerente del Club (italiano)
         (re.compile(r"\bClub\s+(?:di|della)\s+Letteratura\b", re.IGNORECASE), "Club dei Meme"),
-        (re.compile(r"\bLiterature\s+Club\b", re.IGNORECASE), "Club dei Meme"),
         (re.compile(r"\bClub\s+(?:di|degli)\s+Anime\b", re.IGNORECASE), "Club dei Maranza"),
         (re.compile(r"\bletteratura\b", re.IGNORECASE), "cultura meme"),
         (re.compile(r"\bpoesia\b", re.IGNORECASE), "perla meme"),
         (re.compile(r"\bpoesie\b", re.IGNORECASE), "perle meme"),
         (re.compile(r"\bcupcake(?:s)?\b", re.IGNORECASE), "panzerotti"),
         (re.compile(r"\bglassa\b", re.IGNORECASE), "crema magica di BB"),
-        (re.compile(r"\bicing\b", re.IGNORECASE), "crema magica di BB"),
         (re.compile(r"\bmanga\b", re.IGNORECASE), "fumetti di Topolino"),
         (re.compile(r"\bFestival\b", re.IGNORECASE), "Lucca Comics"),
         (re.compile(r"\bVicepresidente\b", re.IGNORECASE), "Admin"),
         (re.compile(r"\bPresidente\b", re.IGNORECASE), "Capo Supremo"),
         (re.compile(r"\bdi\s+tè\b", re.IGNORECASE), "di Red Bull scaduta"),
-        (re.compile(r"\bil\s+tè\b", re.IGNORECASE), "la pozione magica del discount"),
-        (re.compile(r"\bdel\s+tè\b", re.IGNORECASE), "della pozione magica del discount"),
+        (re.compile(r"\bil\s+tè\b", re.IGNORECASE), "la Red Bull scaduta"),
+        (re.compile(r"\bdel\s+tè\b", re.IGNORECASE), "della Red Bull scaduta"),
         (re.compile(r"\bcoltello\b", re.IGNORECASE), "cucchiaio di plastica"),
         (re.compile(r"\bcoltelli\b", re.IGNORECASE), "cucchiai di plastica"),
         (re.compile(r"\bpenna\b", re.IGNORECASE), "bacchetta kebab"),
         (re.compile(r"\bpenne\b", re.IGNORECASE), "bacchette kebab"),
-
-        (re.compile(r"\bsegreto\b", re.IGNORECASE), "complotto assurdo"),
-        (re.compile(r"\bsegreti\b", re.IGNORECASE), "complotti assurdi"),
         (re.compile(r"\blibro\b", re.IGNORECASE), "manuale segreto del Kebab"),
         (re.compile(r"\blibri\b", re.IGNORECASE), "manuali segreti del Kebab"),
-        (re.compile(r"\bscuola\b", re.IGNORECASE), "bunker del Wi-Fi"),
-        (re.compile(r"\bclasse\b", re.IGNORECASE), "gabbia dei matti"),
-        (re.compile(r"\baula\b", re.IGNORECASE), "taverna abusiva"),
         (re.compile(r"\bcompiti\b", re.IGNORECASE), "tasse arretrate"),
-        (re.compile(r"\bprofessore\b", re.IGNORECASE), "boss finale"),
-        (re.compile(r"\bprofessoressa\b", re.IGNORECASE), "boss finale"),
-        (re.compile(r"\bscrivania\b", re.IGNORECASE), "altare dei meme"),
-        (re.compile(r"\bbanco\b", re.IGNORECASE), "altare dei meme"),
-        (re.compile(r"\bbanchi\b", re.IGNORECASE), "altari dei meme"),
-        (re.compile(r"\bsedia\b", re.IGNORECASE), "sedia da gaming RGB"),
-        (re.compile(r"\bsedie\b", re.IGNORECASE), "sedie da gaming RGB"),
-        (re.compile(r"\bzaino\b", re.IGNORECASE), "valigetta sospetta"),
-        (re.compile(r"\bscarpe\b", re.IGNORECASE), "ciabatte tattiche"),
-        (re.compile(r"\bfinestra\b", re.IGNORECASE), "portale dimensionale"),
-        (re.compile(r"\bpomeriggio\b", re.IGNORECASE), "aperitivo abusivo"),
-        (re.compile(r"\bdomani\b", re.IGNORECASE), "nel 2099"),
-        (re.compile(r"\bieri\b", re.IGNORECASE), "nel medioevo"),
-        (re.compile(r"\bamici\b", re.IGNORECASE), "complici"),
-        (re.compile(r"\bamica\b", re.IGNORECASE), "complice"),
-        (re.compile(r"\bamico\b", re.IGNORECASE), "complice"),
-        (re.compile(r"\bcuore\b", re.IGNORECASE), "motore 1.9 TDI"),
-        (re.compile(r"\bsorriso\b", re.IGNORECASE), "ghigno sospetto"),
-        (re.compile(r"\bvoce\b", re.IGNORECASE), "voce con autotune"),
-        (re.compile(r"\bmusica\b", re.IGNORECASE), "techno a palla"),
-        (re.compile(r"\bcucina\b", re.IGNORECASE), "laboratorio clandestino"),
-        (re.compile(r"\bacqua\b", re.IGNORECASE), "acqua frizzante radioattiva"),
-        (re.compile(r"\bcibo\b", re.IGNORECASE), "kebab con cipolla"),
-        (re.compile(r"\bpranzo\b", re.IGNORECASE), "kebab delle tre"),
-        (re.compile(r"\bcena\b", re.IGNORECASE), "abbuffata illegale"),
-        (re.compile(r"\bcolazione\b", re.IGNORECASE), "caffè e panzerotto"),
-        (re.compile(r"\bcasa\b", re.IGNORECASE), "castello gonfiabile"),
-        (re.compile(r"\bcamera\b", re.IGNORECASE), "grotta del gaming"),
-        (re.compile(r"\bletto\b", re.IGNORECASE), "tappeto volante"),
-        (re.compile(r"\bsogno\b", re.IGNORECASE), "allucinazione potente"),
-        (re.compile(r"\bsogni\b", re.IGNORECASE), "allucinazioni potenti"),
-        (re.compile(r"\bmondo\b", re.IGNORECASE), "server Discord"),
-        (re.compile(r"\bocchi\b", re.IGNORECASE), "fari allo xeno"),
-        (re.compile(r"\bcapelli\b", re.IGNORECASE), "antenne 5G"),
-        (re.compile(r"\bmani\b", re.IGNORECASE), "pinze meccaniche"),
-        (re.compile(r"\bmano\b", re.IGNORECASE), "pinza meccanica"),
-        (re.compile(r"\btesta\b", re.IGNORECASE), "CPU surriscaldata"),
-        (re.compile(r"\bmente\b", re.IGNORECASE), "RAM da 2GB"),
-        (re.compile(r"\bfelice\b", re.IGNORECASE), "gasato a mille"),
-        (re.compile(r"\btriste\b", re.IGNORECASE), "con il ping a 999ms"),
-        (re.compile(r"\bstrano\b", re.IGNORECASE), "completamente cursed"),
-        (re.compile(r"\bstrana\b", re.IGNORECASE), "completamente cursed"),
-        (re.compile(r"\bcarino\b", re.IGNORECASE), "super cringe"),
-        (re.compile(r"\bcarina\b", re.IGNORECASE), "super cringe"),
-        (re.compile(r"\bbello\b", re.IGNORECASE), "leggendario"),
-        (re.compile(r"\bbella\b", re.IGNORECASE), "leggendaria"),
-        (re.compile(r"\btempo\b", re.IGNORECASE), "ping del router"),
-        (re.compile(r"\bgiorno\b", re.IGNORECASE), "giorno 67"),
-        (re.compile(r"\bsera\b", re.IGNORECASE), "ora del kebab illegale"),
-        (re.compile(r"\bmattina\b", re.IGNORECASE), "alba dei meme"),
-        (re.compile(r"\bragazza\b", re.IGNORECASE), "entità mistica"),
-        (re.compile(r"\bragazze\b", re.IGNORECASE), "entità mistiche"),
-        (re.compile(r"\bragazzo\b", re.IGNORECASE), "bro leggendario"),
-        (re.compile(r"\bstoria\b", re.IGNORECASE), "lore segreta"),
-        (re.compile(r"\bstorie\b", re.IGNORECASE), "lore segrete"),
-        (re.compile(r"\bparola\b", re.IGNORECASE), "parola magica 67"),
-        (re.compile(r"\bparole\b", re.IGNORECASE), "incantesimi a caso"),
-        (re.compile(r"\bpensiero\b", re.IGNORECASE), "cortocircuito cerebrale"),
-        (re.compile(r"\bpensieri\b", re.IGNORECASE), "cortocircuiti cerebrali"),
-        (re.compile(r"\bpaura\b", re.IGNORECASE), "ansia da 67"),
-        (re.compile(r"\bamore\b", re.IGNORECASE), "aura suprema"),
-        (re.compile(r"\bfesta\b", re.IGNORECASE), "raduno abusivo di Panda 4x4"),
-        (re.compile(r"\bcittà\b", re.IGNORECASE), "mappa di Minecraft"),
-        (re.compile(r"\bstrada\b", re.IGNORECASE), "autostrada per il nulla"),
-        (re.compile(r"\bcielo\b", re.IGNORECASE), "soffitto del server"),
-        (re.compile(r"\bsole\b", re.IGNORECASE), "lampadina gigante"),
-        (re.compile(r"\bpioggia\b", re.IGNORECASE), "pioggia di panzerotti"),
         (re.compile(r"\bsoldi\b", re.IGNORECASE), "V-Bucks"),
-        (re.compile(r"\btelefono\b", re.IGNORECASE), "mattoncino Nokia"),
-        (re.compile(r"\bcomputer\b", re.IGNORECASE), "tostapane da gaming"),
-        (re.compile(r"\bporta\b", re.IGNORECASE), "botola segreta"),
-        (re.compile(r"\bmuro\b", re.IGNORECASE), "muro del 67"),
-        (re.compile(r"\bpavimento\b", re.IGNORECASE), "lava"),
-        (re.compile(r"\baria\b", re.IGNORECASE), "profumo di kebab"),
-        (re.compile(r"\bsilenzio\b", re.IGNORECASE), "silenzio imbarazzante con zero aura"),
-        (re.compile(r"\bdormire\b", re.IGNORECASE), "andare in modalità aereo"),
-        (re.compile(r"\bmangiare\b", re.IGNORECASE), "divorare panzerotti"),
-        (re.compile(r"\bscrivere\b", re.IGNORECASE), "cucinare capolavori"),
-        (re.compile(r"\bleggere\b", re.IGNORECASE), "decifrare geroglifici"),
-        (re.compile(r"\bfelicità\b", re.IGNORECASE), "+1000 Aura"),
-        (re.compile(r"\btristezza\b", re.IGNORECASE), "Zero Aura"),
-        (re.compile(r"\bsperanza\b", re.IGNORECASE), "Trusta il Processo"),
-        (re.compile(r"\bgioia\b", re.IGNORECASE), "W Gigantesca"),
-        (re.compile(r"\bdolore\b", re.IGNORECASE), "Skill Issue"),
-        (re.compile(r"\bmagia\b", re.IGNORECASE), "Crema di BB"),
-        (re.compile(r"\bnuvole\b", re.IGNORECASE), "Panda 4x4 Volanti"),
-        (re.compile(r"\bstelle\b", re.IGNORECASE), "LED RGB"),
 
-        # Sostituzioni meme italiane anche sui dialoghi inglesi di DDLC Standard
+        # Equivalenti essenziali per DDLC Standard in inglese (senza rompere le frasi)
+        (re.compile(r"\bLiterature\s+Club\b", re.IGNORECASE), "Club dei Meme"),
         (re.compile(r"\bAnime\s+Club\b", re.IGNORECASE), "Club dei Maranza"),
         (re.compile(r"\bVice\s+President\b", re.IGNORECASE), "Admin"),
         (re.compile(r"\bPresident\b", re.IGNORECASE), "Capo Supremo"),
-        (re.compile(r"\bI\s+can't\s+believe\b", re.IGNORECASE), "Bro impossibile, zero aura:"),
-        (re.compile(r"\bGood\s+morning\b", re.IGNORECASE), "Buongiornissimo bro (+1000 aura)"),
-        (re.compile(r"\bThank\s+you\b", re.IGNORECASE), "Bella bro (+100 aura)"),
-        (re.compile(r"\bThanks\b", re.IGNORECASE), "Bella bro (+100 aura)"),
-        (re.compile(r"\bI'm\s+sorry\b", re.IGNORECASE), "L clamorosa bro (-200 aura)"),
-        (re.compile(r"\bSorry\b", re.IGNORECASE), "Scusa bro (-50 aura)"),
-        (re.compile(r"\bReally\?", re.IGNORECASE), "No cap fra?"),
-        (re.compile(r"\bWait\b", re.IGNORECASE), "Ferma tutto bro"),
-        (re.compile(r"\bAmazing\b", re.IGNORECASE), "Leggendario (+500 aura)"),
-        (re.compile(r"\bAwesome\b", re.IGNORECASE), "Leggendario, aura infinita"),
-        (re.compile(r"\bImpossible\b", re.IGNORECASE), "Skill issue clamoroso"),
-        (re.compile(r"\bPerfect\b", re.IGNORECASE), "Cucinato alla perfezione (+500 aura)"),
-        (re.compile(r"\bHello\b", re.IGNORECASE), "Bella fra"),
         (re.compile(r"\bliterature\b", re.IGNORECASE), "cultura meme"),
         (re.compile(r"\bpoetry\b", re.IGNORECASE), "cultura meme"),
         (re.compile(r"\bpoems\b", re.IGNORECASE), "perle meme"),
         (re.compile(r"\bpoem\b", re.IGNORECASE), "perla meme"),
+        (re.compile(r"\bicing\b", re.IGNORECASE), "crema magica di BB"),
         (re.compile(r"\btea\b", re.IGNORECASE), "Red Bull scaduta"),
         (re.compile(r"\bknives\b", re.IGNORECASE), "cucchiai di plastica"),
         (re.compile(r"\bknife\b", re.IGNORECASE), "cucchiaio di plastica"),
         (re.compile(r"\bpens\b", re.IGNORECASE), "bacchette kebab"),
         (re.compile(r"\bpen\b", re.IGNORECASE), "bacchetta kebab"),
-        (re.compile(r"\bschool\b", re.IGNORECASE), "bunker del Wi-Fi"),
-        (re.compile(r"\bclassroom\b", re.IGNORECASE), "taverna abusiva"),
         (re.compile(r"\bhomework\b", re.IGNORECASE), "tasse arretrate"),
-        (re.compile(r"\bteacher\b", re.IGNORECASE), "boss finale"),
-        (re.compile(r"\bdesks\b", re.IGNORECASE), "altari dei meme"),
-        (re.compile(r"\bdesk\b", re.IGNORECASE), "altare dei meme"),
-        (re.compile(r"\bchairs\b", re.IGNORECASE), "sedie da gaming RGB"),
-        (re.compile(r"\bchair\b", re.IGNORECASE), "sedia da gaming RGB"),
-        (re.compile(r"\bbackpack\b", re.IGNORECASE), "valigetta sospetta"),
-        (re.compile(r"\bfriends\b", re.IGNORECASE), "complici"),
-        (re.compile(r"\bfriend\b", re.IGNORECASE), "complice"),
-        (re.compile(r"\bheart\b", re.IGNORECASE), "motore 1.9 TDI"),
-        (re.compile(r"\bsmile\b", re.IGNORECASE), "ghigno sospetto"),
-        (re.compile(r"\bvoice\b", re.IGNORECASE), "voce con autotune"),
-        (re.compile(r"\bmusic\b", re.IGNORECASE), "techno a palla"),
-        (re.compile(r"\bkitchen\b", re.IGNORECASE), "laboratorio clandestino"),
-        (re.compile(r"\bfood\b", re.IGNORECASE), "kebab con cipolla"),
-        (re.compile(r"\blunch\b", re.IGNORECASE), "kebab delle tre"),
-        (re.compile(r"\bdinner\b", re.IGNORECASE), "abbuffata illegale"),
-        (re.compile(r"\bbreakfast\b", re.IGNORECASE), "caffè e panzerotto"),
-        (re.compile(r"\bbedroom\b", re.IGNORECASE), "grotta del gaming"),
-        (re.compile(r"\bhouse\b", re.IGNORECASE), "castello gonfiabile"),
-        (re.compile(r"\bdreams\b", re.IGNORECASE), "allucinazioni potenti"),
-        (re.compile(r"\bdream\b", re.IGNORECASE), "allucinazione potente"),
-        (re.compile(r"\bworld\b", re.IGNORECASE), "server Discord"),
-        (re.compile(r"\bhead\b", re.IGNORECASE), "CPU surriscaldata"),
-        (re.compile(r"\bmind\b", re.IGNORECASE), "RAM da 2GB"),
-        (re.compile(r"\bweird\b", re.IGNORECASE), "completamente cursed"),
-        (re.compile(r"\bstrange\b", re.IGNORECASE), "completamente cursed"),
-        (re.compile(r"\bcute\b", re.IGNORECASE), "super cringe"),
         (re.compile(r"\bmoney\b", re.IGNORECASE), "V-Bucks"),
-        (re.compile(r"\bphone\b", re.IGNORECASE), "mattoncino Nokia"),
-        (re.compile(r"\bcomputer\b", re.IGNORECASE), "tostapane da gaming"),
-        (re.compile(r"\bsecrets\b", re.IGNORECASE), "complotti assurdi"),
-        (re.compile(r"\bsecret\b", re.IGNORECASE), "complotto assurdo"),
         (re.compile(r"\bbooks\b", re.IGNORECASE), "manuali segreti del Kebab"),
         (re.compile(r"\bbook\b", re.IGNORECASE), "manuale segreto del Kebab"),
     )
@@ -420,33 +253,18 @@ init 999 python:
         except Exception:
             pass
 
+    # Chiose ironiche rare (~1 battuta su 10) invece di spammare su ogni frase
     _meme_tags = (
-        " Letteralmente zero aura.",
-        " 67, bro. Semplicemente 67.",
-        " Livello di aura: 67 su 10.",
-        " Nel dubbio: 67.",
-        " Bro ha appena droppato un 67 clamoroso.",
-        " Bro sta cucinando di brutto.",
+        " Nel dubbio, 67.",
+        " Zero aura comunque.",
         " No cap.",
-        " -1000 aura istantanei.",
-        " +500 aura per il coraggio.",
-        " Skill issue clamoroso.",
-        " Tutto ciò è completamente cursed.",
-        " Trusta il processo bro.",
-        " Aura pazzesca fra.",
-        " W gigantesca.",
-        " L totale bro.",
-        " Sta farmando aura a caso.",
-        " NPC moment clamoroso.",
-        " Bro vive in un altro server.",
-        " Mio cugino con la Panda 4x4 avrebbe fatto meglio.",
-        " Comunque il Wi-Fi del bunker non prende.",
-        " Ho dimenticato il cervello nel microonde.",
-        " Ma che sto dicendo, ho mangiato troppi panzerotti.",
-        " Assolutamente 67/67 no cap.",
+        " Trusta il processo.",
+        " Skill issue.",
+        " 67 su 10.",
         " Il Consiglio dei Piccioni approva.",
-        " Sto volando senza patente.",
-        " Plot twist: era tutto un sogno del router.",
+        " Mio cugino con la Panda 4x4 avrebbe fatto di meglio.",
+        " Comunque il Wi-Fi non prende.",
+        " Assolutamente cursed.",
     )
 
     _meme_sfx_last_text = [""]
@@ -466,7 +284,7 @@ init 999 python:
             s = pattern.sub(replacement, s)
         st = s.strip()
         if (
-            len(st) >= 18
+            len(st) >= 28
             and st.startswith('"')
             and st.endswith('"')
             and "aura" not in st.lower()
@@ -479,8 +297,8 @@ init 999 python:
             except Exception:
                 raw_b = b"67"
             h = zlib.crc32(raw_b) & 0xFFFFFFFF
-            if (h % 3) != 0:
-                tag = _meme_tags[(h // 3) % len(_meme_tags)]
+            if (h % 10) == 0:
+                tag = _meme_tags[(h // 10) % len(_meme_tags)]
                 s = st[:-1] + tag + '"'
         if st.startswith('"') and len(st) >= 8:
             _meme_sfx_last_text[0] = s
@@ -746,15 +564,11 @@ init 999 python:
 
     # 5. Effetti sonori automatici + HUD Aura live + banner animati
     _meme_sfx_counter = [0]
+    # Pool audio automatici brevi (gli audio lunghi FLEX, SEGA, VANN restano pronti sulla soundboard da spammare!)
     _meme_sfx_random_pool = (
         "meme_sprites/sfx/sfx_vine_boom.wav",
-        "meme_sprites/sfx/sfx_angle_grinder.mp3",
-        "meme_sprites/sfx/sfx_sega.mp3",
-        "meme_sprites/sfx/sfx_vannacci.mp3",
         "meme_sprites/sfx/sfx_fart_reverb.wav",
-        "meme_sprites/sfx/sfx_dialup_lag.wav",
         "meme_sprites/sfx/sfx_bruh_sub.wav",
-        "meme_sprites/sfx/sfx_siren_67.wav",
         "meme_sprites/sfx/sfx_airhorn.wav",
         "meme_sprites/sfx/sfx_boing.wav",
         "meme_sprites/sfx/sfx_metal_pipe.wav",
@@ -854,29 +668,26 @@ init 999 python:
             banner = None
             bcol = "#ffd84d"
 
-            if chaos_on and c % 9 == 0:
-                _meme_trigger_flex()
-                return
-            if chaos_on and c % 11 == 0:
+            if chaos_on and c % 25 == 0:
                 _meme_trigger_siren67()
                 return
-            if chaos_on and c % 14 == 0:
+            if chaos_on and c % 33 == 0:
                 if _meme_cfg.get("enable_audio", True) and _meme_file_exists("meme_sprites/sfx/sfx_dialup_lag.wav"):
                     renpy.sound.play("meme_sprites/sfx/sfx_dialup_lag.wav", channel="sound")
                 renpy.show_screen("meme_lag_toast")
                 _meme_update_hud(-67, None)
                 return
 
-            if any(k in txt for k in ("router", "ping", "wi-fi", "999ms", "server")):
+            if any(k in txt for k in ("router", "999ms")):
                 sfx = "meme_sprites/sfx/sfx_dialup_lag.wav"
                 delta = -67
                 if chaos_on:
                     renpy.show_screen("meme_lag_toast")
-            elif any(k in txt for k in ("67", "zero aura", "-1000", "-500", "cursed", "no cap", "afk")):
+            elif any(k in txt for k in ("67", "zero aura", "-1000", "-500")):
                 sfx = "meme_sprites/sfx/sfx_vine_boom.wav"
                 if "zero aura" in txt or "-1000" in txt or "-500" in txt:
-                    delta = -1000
-                    banner = "-1000 AURA!"
+                    delta = -500
+                    banner = "-500 AURA!"
                     bcol = "#ff4d5a"
                 else:
                     delta = 67
@@ -884,28 +695,28 @@ init 999 python:
                     bcol = "#ffd84d"
                     if chaos_on:
                         renpy.show_screen("meme_67_flash")
-            elif any(k in txt for k in ("+1000", "+500", "+100", "cucinando", "leggendari", "w gigantesca", "aura pazzesca")):
+            elif any(k in txt for k in ("+1000", "+500")):
                 sfx = "meme_sprites/sfx/sfx_aura_ding.wav"
                 delta = 500
-                banner = "+500 AURA! BRO STA CUCINANDO"
+                banner = "+500 AURA!"
                 bcol = "#5dff8a"
-            elif any(k in txt for k in ("skill issue", "l totale", "l clamorosa", "scusa", "laggare")):
+            elif "skill issue" in txt:
                 sfx = "meme_sprites/sfx/sfx_sad_trombone.wav"
                 delta = -250
                 banner = "SKILL ISSUE (-250 AURA)"
                 bcol = "#ff8547"
-            elif any(k in txt for k in ("panzerott", "kebab", "crema magica", "microonde")):
-                sfx = "meme_sprites/sfx/sfx_fart_reverb.wav" if (c % 2 == 0) else "meme_sprites/sfx/sfx_bruh_sub.wav"
+            elif any(k in txt for k in ("panzerott", "crema magica")):
+                sfx = "meme_sprites/sfx/sfx_bruh_sub.wav"
                 delta = 67
-            elif c % 3 == 0:
-                sfx = _meme_sfx_random_pool[(c // 3) % len(_meme_sfx_random_pool)]
+            elif c % 9 == 0:
+                sfx = _meme_sfx_random_pool[(c // 9) % len(_meme_sfx_random_pool)]
                 delta = 67
 
             if _meme_cfg.get("enable_audio", True) and sfx and _meme_file_exists(sfx):
                 renpy.sound.play(sfx, channel="sound")
             _meme_update_hud(delta, banner, bcol)
-            if _meme_cfg.get("enable_hud", True) and c % 5 == 0:
-                renpy.notify(_meme_notifications[(c // 5) % len(_meme_notifications)])
+            if _meme_cfg.get("enable_hud", True) and c % 14 == 0:
+                renpy.notify(_meme_notifications[(c // 14) % len(_meme_notifications)])
         except Exception:
             pass
 
