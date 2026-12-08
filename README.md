@@ -57,9 +57,9 @@ Scarica il pacchetto completo pronto all'uso dalla sezione **Releases**:
 Su **DDLC Standard (1.1.1)** il gioco base è in inglese, ma questa modpack include già:
 - **Menu, impostazioni, interfaccia, HUD, minigioco delle poesie e meme automaticamente in italiano**, più sostituzioni meme anche sulle battute inglesi.
 - **Vuoi tradurre in italiano anche tutti gli 8.000+ dialoghi base di DDLC Standard?**
-  1. Clicca **`♥ Patch ITA Dialoghi (DDLC Standard)`** nel nostro Launcher e premi **NO** per aprire la pagina ufficiale gratuita di *All-Ice Team*: https://alliceteam.altervista.org/doki-doki-literature-club-pc-mac-patch-ita/
-  2. Scarica lo ZIP della Patch ITA, poi riclicca **`♥ Patch ITA Dialoghi`** nel Launcher, premi **SÌ** e seleziona lo ZIP: il Launcher la installa automaticamente in 1 click!
-  3. Clicca **AVVIA MODDATA**: la traduzione italiana si attiva in automatico con tutti i nostri meme sopra!
+  1. Clicca **`♥ Patch ITA Dialoghi (DDLC Standard)`** nel nostro Launcher e premi **SÌ**: si apre la pagina ufficiale gratuita di *All-Ice Team* (https://alliceteam.altervista.org/doki-doki-literature-club-patch-ita/).
+  2. Clicca **DOWNLOAD PATCH ITA** sul sito: appena il browser termina il download, **il Launcher la rileva automaticamente nella cartella Download e la installa da solo dentro DDLC** (riapplicando subito la modpack sopra)!
+  3. Clicca **AVVIA MODDATA**: tutto DDLC Standard sarà al 100% in italiano con tutti i nostri meme!
 
 ## Come Disinstallare
 

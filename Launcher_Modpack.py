@@ -40,10 +40,11 @@ MANIFEST_NAME = ".meme_mod_manifest.json"
 CONFIG_NAME = "meme_mod_config.json"
 STASH_DIR_NAME = ".meme_mod_disabled"
 
-APP_VERSION = "1.0.5"
+APP_VERSION = "1.0.6"
 GITHUB_REPO = "OnlyG4BB0/ddlc-club-dei-meme-67"
 GITHUB_LATEST_API = f"https://api.github.com/repos/{GITHUB_REPO}/releases/latest"
-PATCH_ITA_URL = "https://alliceteam.altervista.org/doki-doki-literature-club-pc-mac-patch-ita/"
+PATCH_ITA_URL = "https://alliceteam.altervista.org/doki-doki-literature-club-patch-ita/"
+ITA_MARKER_NAME = ".meme_ita_patch_installed"
 
 
 def _parse_version_tuple(tag):
@@ -188,17 +189,52 @@ def install_italian_patch_zip(target_folder, patch_zip_path, log_fn):
             copied += 1
     if copied == 0:
         raise RuntimeError("Nessun file di traduzione trovato nello ZIP (cerca una cartella 'game/' o file .rpy/.rpyc/.rpa).")
+    try:
+        with open(os.path.join(game_dir, ITA_MARKER_NAME), "w", encoding="utf-8") as mf:
+            mf.write(os.path.basename(patch_zip_path))
+    except Exception:
+        pass
     log_fn(f"Patch Italiana installata ({copied} file in game/)! Ora clicca AVVIA MODDATA~ ♥")
     return copied
+
+
+def find_patch_ita_zip_in_downloads(since_mtime=0.0):
+    dl_dir = os.path.join(os.path.expanduser("~"), "Downloads")
+    if not os.path.isdir(dl_dir):
+        return None
+    best = None
+    best_mt = 0.0
+    for fn in os.listdir(dl_dir):
+        low = fn.lower()
+        if not low.endswith(".zip"):
+            continue
+        if ("patch" in low and "ita" in low) or ("doki" in low and "ita" in low) or ("ddlc" in low and "ita" in low):
+            fp = os.path.join(dl_dir, fn)
+            try:
+                mt = os.path.getmtime(fp)
+                sz = os.path.getsize(fp)
+            except Exception:
+                continue
+            if sz > 1024 and mt >= since_mtime and mt > best_mt:
+                # Verifica che non sia un file ancora bloccato/incompleto
+                try:
+                    with zipfile.ZipFile(fp, "r") as zf:
+                        if zf.namelist():
+                            best = fp
+                            best_mt = mt
+                except Exception:
+                    continue
+    return best
 
 
 def has_italian_patch_installed(target_folder):
     if not target_folder:
         return False
     game_dir = os.path.join(target_folder, "game")
+    if os.path.exists(os.path.join(game_dir, ITA_MARKER_NAME)):
+        return True
     if os.path.isdir(os.path.join(game_dir, "tl", "italian")):
         return True
-    # Alcune patch ITA su DDLC 1.1.1 aggiungono file .rpyc/.rpa italiani in game/
     for marker in ("italiano.rpa", "italian.rpa", "script-ch0.rpyc", "script-ch0.rpy"):
         if os.path.exists(os.path.join(game_dir, marker)):
             return True
@@ -718,6 +754,7 @@ class ModpackLauncherApp(tk.Tk):
         )
         self.latest_release = None
         self.updating = False
+        self.watching_ita = False
 
         self.opt_sprites = tk.BooleanVar(value=True)
         self.opt_dialogues = tk.BooleanVar(value=True)
@@ -989,43 +1026,100 @@ class ModpackLauncherApp(tk.Tk):
         else:
             messagebox.showwarning("Cartella non valida", "Seleziona prima una cartella esistente.")
 
+    def _apply_patch_ita_from_zip(self, target, zpath):
+        was_modded = get_mod_state(target) == "modded"
+        count = install_italian_patch_zip(target, zpath, self._say)
+        # Ri-applica subito la nostra modpack sopra così sprite, CG, sfondi e intro SEGA restano intatti!
+        if was_modded:
+            install_modpack(target, self._get_options(), self._say)
+        self._refresh_edition()
+        messagebox.showinfo(
+            "Patch Italiana Installata! ♥",
+            f"Patch ITA installata automaticamente ({count} file) da:\n{os.path.basename(zpath)}\n\n"
+            "Ora tutti i dialoghi di DDLC Standard sono al 100% in italiano + tutti i nostri meme!\n"
+            "Clicca 'AVVIA MODDATA' per giocare~ ♥",
+        )
+
     def _open_ita_patch(self):
         target = self.path_var.get().strip()
+        ed, desc = detect_ddlc_edition(target)
+        if ed is None:
+            messagebox.showwarning("Cartella DDLC non valida", f"Seleziona prima la cartella di DDLC:\n{desc}")
+            return
+
+        # 1. Controlla subito se la Patch ITA è già nella cartella Download!
+        existing_zip = find_patch_ita_zip_in_downloads(0.0)
+        if existing_zip:
+            if messagebox.askyesno(
+                "Patch ITA trovata nei Download! ♥",
+                f"Ho trovato automaticamente nei tuoi Download:\n{os.path.basename(existing_zip)}\n\n"
+                "Vuoi installarla subito dentro DDLC in 1 click?",
+            ):
+                try:
+                    self._apply_patch_ita_from_zip(target, existing_zip)
+                except Exception as e:
+                    self._say(f"Errore Patch ITA: {e}")
+                    messagebox.showerror("Errore installazione Patch ITA", str(e))
+                return
+
         ans = messagebox.askyesnocancel(
             "Patch Italiana Dialoghi (DDLC Standard) ♥",
-            "Su DDLC Standard i menu, il minigioco e i meme sono già in italiano,\n"
-            "ma i dialoghi base del gioco originale sono in inglese.\n\n"
-            "Vuoi INSTALLARE ora un file .ZIP della Patch Italiana che hai già scaricato?\n\n"
-            "• SÌ = Seleziona lo ZIP della Patch ITA e lo installo io in 1 click!\n"
-            "• NO = Apri la pagina ufficiale All-Ice Team per scaricarla gratis.\n"
+            "Per tradurre TUTTI gli 8.000+ dialoghi base di DDLC Standard serve la Patch ITA gratuita (All-Ice Team).\n\n"
+            "• SÌ = Apro la pagina ufficiale nel browser e APPENA clicchi Download\n"
+            "       la rilevo nei Download e la installo IO automaticamente!\n"
+            "• NO = Seleziona manualmente uno .ZIP della Patch ITA già sul PC.\n"
             "• ANNULLA = Chiudi.",
         )
         if ans is None:
             return
         if ans is False:
-            try:
-                webbrowser.open(PATCH_ITA_URL)
-            except Exception:
-                pass
-            self._say("Aperto il sito All-Ice Team! Scarica lo ZIP della Patch ITA, poi riclicca questo tasto e premi SÌ per installarlo in 1 click~")
-            return
-        zpath = filedialog.askopenfilename(
-            title="Seleziona il file .zip della Patch Italiana (All-Ice Team)",
-            filetypes=[("Archivi ZIP", "*.zip"), ("Tutti i file", "*.*")],
-        )
-        if not zpath:
-            return
-        try:
-            count = install_italian_patch_zip(target, zpath, self._say)
-            self._refresh_edition()
-            messagebox.showinfo(
-                "Patch Italiana Installata! ♥",
-                f"Patch ITA installata correttamente ({count} file)!\n\n"
-                "Ora clicca 'AVVIA MODDATA' per giocare con tutti i dialoghi in italiano + tutti i nostri meme!",
+            zpath = filedialog.askopenfilename(
+                title="Seleziona il file .zip della Patch Italiana (All-Ice Team)",
+                filetypes=[("Archivi ZIP", "*.zip"), ("Tutti i file", "*.*")],
             )
-        except Exception as e:
-            self._say(f"Errore Patch ITA: {e}")
-            messagebox.showerror("Errore installazione Patch ITA", str(e))
+            if not zpath:
+                return
+            try:
+                self._apply_patch_ita_from_zip(target, zpath)
+            except Exception as e:
+                self._say(f"Errore Patch ITA: {e}")
+                messagebox.showerror("Errore installazione Patch ITA", str(e))
+            return
+
+        # Apre pagina ufficiale + monitora automaticamente Download per 4 minuti!
+        import time as _t
+        start_ts = _t.time() - 5.0
+        try:
+            webbrowser.open(PATCH_ITA_URL)
+        except Exception:
+            pass
+        self._say(
+            "Pagina Patch ITA aperta! Clicca 'DOWNLOAD PATCH ITA' sul sito: appena finisce il download la installo IO in automatico~ ♥"
+        )
+        if self.watching_ita:
+            return
+        self.watching_ita = True
+
+        def _watch():
+            deadline = _t.time() + 240.0
+            found = None
+            while _t.time() < deadline and self.watching_ita:
+                found = find_patch_ita_zip_in_downloads(start_ts)
+                if found:
+                    break
+                _t.sleep(1.5)
+            self.watching_ita = False
+            if found:
+                def _finish():
+                    try:
+                        self._say(f"Scaricata {os.path.basename(found)}! Installazione automatica in corso...")
+                        self._apply_patch_ita_from_zip(target, found)
+                    except Exception as exc:
+                        self._say(f"Errore Patch ITA: {exc}")
+                        messagebox.showerror("Errore installazione Patch ITA", str(exc))
+                self.after(0, _finish)
+
+        threading.Thread(target=_watch, daemon=True).start()
 
     def _check_updates_async(self, silent=True):
         if self.updating:
