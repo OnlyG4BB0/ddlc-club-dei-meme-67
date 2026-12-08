@@ -1,0 +1,52 @@
+# Doki Doki Club dei Meme 67! — Modpack & Launcher
+
+Modpack italiana completa (parodia/meme) per **Doki Doki Literature Club Plus!** e **Doki Doki Literature Club! (Classico)**, completa di **Launcher `.exe` in stile Doki Doki** con switch istantaneo tra **Versione Moddata** e **Versione Vanilla (originale)**.
+
+## Download Rapido (Consigliato)
+
+Scarica il pacchetto completo pronto all'uso dalla sezione **Releases**:
+
+- **Download diretto ZIP (135 MB):** [DDLC_ClubDeiMeme67_Modpack.zip](https://github.com/OnlyG4BB0/ddlc-club-dei-meme-67/releases/latest/download/DDLC_ClubDeiMeme67_Modpack.zip)
+- **Pagina Releases:** [Tutte le release](https://github.com/OnlyG4BB0/ddlc-club-dei-meme-67/releases/latest)
+
+## Compatibilità
+
+- **Doki Doki Literature Club Plus!** (Ren'Py 8 — 1080p, Epic Games / Steam)
+- **Doki Doki Literature Club! Normale** (Ren'Py 6.99 — 720p, Steam / ddlc.moe)
+
+*(La mod è 100% reversibile: non modifica mai gli archivi `.rpa` originali né i file di salvataggio.)*
+
+## Contenuti della Modpack
+
+- **Launcher `.exe` in stile Doki Doki** (`DDLC_ClubDeiMeme67_Launcher.exe`, senza bisogno di Python):
+  - Rilevamento automatico della cartella di DDLC / DDLC Plus!
+  - Switch in 1 click tra **AVVIA MODDATA (Club dei Meme 67!)** e **AVVIA VANILLA (Originale)**
+  - Disinstallazione pulita in 1 click
+- **Dialoghi & Lore Italiana Brainrot/Meme**: riscritture e sostituzioni in tutto lo script del gioco.
+- **Personaggi, Pose, Espressioni & Mini-Sticker Chibi personalizzati** per il minigioco delle poesie.
+- **Minigioco delle Poesie "Tarantella 67 Mode"**:
+  - 252 parole meme italiane, parole **JACKPOT** (tutte saltano +670 Aura), parole **CURSED**, Combo Streak, **Reroll Parole** e **Scelta Caos 67**
+  - Musica **Tarantella Napoletana** di sottofondo
+- **HUD Live + Soundboard In-Game**: contatore `AURA`, `PING`, effetti visivi caotici e pulsanti rapidi (`BOOM`, `FLEX`, `SEGA`, `67!`, `CAOS:ON/OFF`).
+- **Virtual Desktop "WAIFU OS 67" (DDLC Plus!)**:
+  - 12 sfondi desktop Waifu Full HD (Classic, Neon 2025, Chibi, Bunker RGB) + miniature nella Galleria
+  - Reskin completo di Login, Avatar `DUX`, BIOS, Taskbar, Menu Start e loghi delle app
+  - **Dock Live sul Desktop** per cambiare sfondo Waifu, musica ed effetti sonori in 1 click
+- **Ambientazioni e Musiche custom** per menu, aula, strada, bunker RGB e laboratorio kebab.
+
+## Come Installare e Giocare
+
+1. Scarica [DDLC_ClubDeiMeme67_Modpack.zip](https://github.com/OnlyG4BB0/ddlc-club-dei-meme-67/releases/latest/download/DDLC_ClubDeiMeme67_Modpack.zip).
+2. **Estrai tutta la cartella dello ZIP** sul tuo PC (non avviare il `.exe` da dentro lo ZIP chiuso).
+3. Apri `DDLC_ClubDeiMeme67_Launcher.exe`.
+   - *Nota Windows SmartScreen:* essendo un eseguibile compilato con PyInstaller senza firma commerciale, Windows potrebbe mostrare l'avviso *"PC protetto da Windows"*. Clicca **Ulteriori informazioni → Esegui comunque**. Il codice sorgente completo del launcher è visibile in questo repository (`Launcher_Modpack.py`).
+4. Verifica o seleziona la cartella principale del tuo DDLC (dove si trova `DDLC.exe`).
+5. Clicca **AVVIA MODDATA** per giocare con la mod oppure **AVVIA VANILLA** per tornare subito al gioco originale.
+
+## Come Disinstallare
+
+Apri `DDLC_ClubDeiMeme67_Launcher.exe`, seleziona la cartella del gioco e clicca **DISINSTALLA**. Tutti i file aggiunti dalla mod verranno rimossi senza toccare i tuoi salvataggi.
+
+## Codice Sorgente
+
+Questo repository contiene il codice sorgente ispezionabile del launcher (`Launcher_Modpack.py`) e dello script Ren'Py (`zz_custom_names.rpy`). Gli asset multimediali e il launcher `.exe` precompilato sono distribuiti nell'archivio ZIP della [Release ufficiale](https://github.com/OnlyG4BB0/ddlc-club-dei-meme-67/releases/latest).
