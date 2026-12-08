@@ -811,15 +811,15 @@ init 999 python:
     if _meme_cfg.get("enable_dialogues", True) and hasattr(store, "PoemWord") and hasattr(store, "full_wordlist"):
         _new_wl = []
         for _w in _MEME_JACKPOT_WORDS:
-            _new_wl.append(store.PoemWord(_w, 3.0, 3.0, 3.0))
+            _new_wl.append(store.PoemWord(_w, 3, 3, 3))
         for _w in _MEME_SAYORI_WORDS:
-            _new_wl.append(store.PoemWord(_w, 3.0, 2.0, 1.0))
+            _new_wl.append(store.PoemWord(_w, 3, 2, 1))
         for _w in _MEME_NATSUKI_WORDS:
-            _new_wl.append(store.PoemWord(_w, 2.0, 3.0, 1.0))
+            _new_wl.append(store.PoemWord(_w, 2, 3, 1))
         for _w in _MEME_YURI_WORDS:
-            _new_wl.append(store.PoemWord(_w, 1.0, 2.0, 3.0))
+            _new_wl.append(store.PoemWord(_w, 1, 2, 3))
         for _w in _MEME_JACKPOT_WORDS:
-            _new_wl.append(store.PoemWord(_w, 3.0, 3.0, 3.0))
+            _new_wl.append(store.PoemWord(_w, 3, 3, 3))
         store.full_wordlist[:] = _new_wl
 
     def _meme_poem_word_kind(w):
@@ -881,7 +881,7 @@ init 999 python:
                 if _meme_cfg.get("enable_audio", True) and _meme_file_exists("meme_sprites/sfx/sfx_metal_pipe.wav"):
                     renpy.sound.play("meme_sprites/sfx/sfx_metal_pipe.wav", channel="sound")
                 _meme_on_poem_word_pick(chosen)
-                _meme_update_hud(100, "CAOS 67! SCELTO: " + str(chosen.word), "#c084fc")
+                _meme_update_hud(100, "CAOS 67! SCELTO: %s" % (chosen.word,), "#c084fc")
         except Exception:
             pass
 
@@ -902,22 +902,37 @@ screen poemgame_word_container(words=[], current_progress=1, max_words=20):
         color "#8a1c52"
         outlines [(1, "#ffffff", 0, 0)]
 
-    grid 2 5:
+    # 2 colonne da 5 parole (hbox+vbox compatibile al 100% con Ren'Py 6.99 e Ren'Py 8!)
+    hbox:
         xpos 0.358
         ypos 0.215
-        xspacing 16
-        yspacing 26
-        for w in words:
-            $ _wkind = _meme_poem_word_kind(w)
-            $ _wcol = "#b45309" if _wkind == "jackpot" else ("#c92a2a" if _wkind == "cursed" else "#2a1525")
-            $ _whov = "#f59e0b" if _wkind == "jackpot" else ("#ff4d5a" if _wkind == "cursed" else "#d63384")
-            textbutton w.word:
-                xsize 205
-                action [Function(_meme_on_poem_word_pick, w), Return(w)]
-                text_size 19
-                text_color _wcol
-                text_hover_color _whov
-                text_outlines [(1, "#ffffff", 0, 0)]
+        spacing 16
+        vbox:
+            spacing 26
+            for w in words[:5]:
+                $ _wkind = _meme_poem_word_kind(w)
+                $ _wcol = "#b45309" if _wkind == "jackpot" else ("#c92a2a" if _wkind == "cursed" else "#2a1525")
+                $ _whov = "#f59e0b" if _wkind == "jackpot" else ("#ff4d5a" if _wkind == "cursed" else "#d63384")
+                textbutton w.word:
+                    xsize 205
+                    action [Function(_meme_on_poem_word_pick, w), Return(w)]
+                    text_size 19
+                    text_color _wcol
+                    text_hover_color _whov
+                    text_outlines [(1, "#ffffff", 0, 0)]
+        vbox:
+            spacing 26
+            for w in words[5:10]:
+                $ _wkind = _meme_poem_word_kind(w)
+                $ _wcol = "#b45309" if _wkind == "jackpot" else ("#c92a2a" if _wkind == "cursed" else "#2a1525")
+                $ _whov = "#f59e0b" if _wkind == "jackpot" else ("#ff4d5a" if _wkind == "cursed" else "#d63384")
+                textbutton w.word:
+                    xsize 205
+                    action [Function(_meme_on_poem_word_pick, w), Return(w)]
+                    text_size 19
+                    text_color _wcol
+                    text_hover_color _whov
+                    text_outlines [(1, "#ffffff", 0, 0)]
 
     frame:
         xpos 0.748

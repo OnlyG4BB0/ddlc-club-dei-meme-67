@@ -154,6 +154,25 @@ def set_launch_mode(target_folder, mode, log_fn, options=None):
         return "vanilla"
 
     if mode == "modded":
+        def _sync_latest_mod_script():
+            src_rpy = os.path.join(MOD_FILES_DIR, "zz_custom_names.rpy")
+            dst_rpy = os.path.join(game_dir, "zz_custom_names.rpy")
+            if not os.path.exists(src_rpy):
+                return False
+            try:
+                need_update = (not os.path.exists(dst_rpy)) or (
+                    open(src_rpy, "rb").read() != open(dst_rpy, "rb").read()
+                )
+            except Exception:
+                need_update = True
+            if need_update:
+                shutil.copy2(src_rpy, dst_rpy)
+                old_rpyc = os.path.join(game_dir, "zz_custom_names.rpyc")
+                if os.path.exists(old_rpyc):
+                    os.remove(old_rpyc)
+                return True
+            return False
+
         state = get_mod_state(target_folder)
         if state == "vanilla_paused":
             for fname in ("zz_custom_names.rpy", "zz_custom_names.rpyc"):
@@ -185,7 +204,8 @@ def set_launch_mode(target_folder, mode, log_fn, options=None):
                     os.rmdir(stash_dir)
             except Exception:
                 pass
-            log_fn("Modalità Moddata riattivata! Pronti per il Club dei Meme 67! ♥")
+            _sync_latest_mod_script()
+            log_fn("Modalità Moddata riattivata e aggiornata! Pronti per il Club dei Meme 67! ♥")
             return "modded"
 
         if state == "vanilla_uninstalled":
@@ -197,7 +217,10 @@ def set_launch_mode(target_folder, mode, log_fn, options=None):
             )
             return "modded"
 
-        log_fn("Modalità Moddata già attiva e pronta! Si vola bro~ ♥")
+        if _sync_latest_mod_script():
+            log_fn("Script della mod aggiornato automaticamente all'ultima versione! Si vola bro~ ♥")
+        else:
+            log_fn("Modalità Moddata già attiva e pronta! Si vola bro~ ♥")
         return "modded"
 
     raise ValueError(f"Modalità sconosciuta: {mode}")
