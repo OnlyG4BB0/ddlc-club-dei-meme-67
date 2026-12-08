@@ -156,23 +156,41 @@ def set_launch_mode(target_folder, mode, log_fn, options=None):
 
     if mode == "modded":
         def _sync_latest_mod_script():
+            changed = False
             src_rpy = os.path.join(MOD_FILES_DIR, "zz_custom_names.rpy")
             dst_rpy = os.path.join(game_dir, "zz_custom_names.rpy")
-            if not os.path.exists(src_rpy):
-                return False
-            try:
-                need_update = (not os.path.exists(dst_rpy)) or (
-                    open(src_rpy, "rb").read() != open(dst_rpy, "rb").read()
-                )
-            except Exception:
-                need_update = True
-            if need_update:
-                shutil.copy2(src_rpy, dst_rpy)
-                old_rpyc = os.path.join(game_dir, "zz_custom_names.rpyc")
-                if os.path.exists(old_rpyc):
-                    os.remove(old_rpyc)
-                return True
-            return False
+            if os.path.exists(src_rpy):
+                try:
+                    need_update = (not os.path.exists(dst_rpy)) or (
+                        open(src_rpy, "rb").read() != open(dst_rpy, "rb").read()
+                    )
+                except Exception:
+                    need_update = True
+                if need_update:
+                    shutil.copy2(src_rpy, dst_rpy)
+                    old_rpyc = os.path.join(game_dir, "zz_custom_names.rpyc")
+                    if os.path.exists(old_rpyc):
+                        os.remove(old_rpyc)
+                    changed = True
+            # Sincronizza anche eventuali nuovi asset (intro SEGA, CG custom, nuovi SFX come Vannacci)
+            for rel_f in ("meme_sprites/sega_intro.webm",):
+                sf = os.path.join(MOD_FILES_DIR, rel_f.replace("/", os.sep))
+                df = os.path.join(game_dir, rel_f.replace("/", os.sep))
+                if os.path.exists(sf) and (not os.path.exists(df) or os.path.getsize(sf) != os.path.getsize(df)):
+                    os.makedirs(os.path.dirname(df), exist_ok=True)
+                    shutil.copy2(sf, df)
+                    changed = True
+            for rel_d in ("meme_sprites/cg", "meme_sprites/sfx"):
+                sd = os.path.join(MOD_FILES_DIR, rel_d.replace("/", os.sep))
+                if os.path.isdir(sd):
+                    for fn in os.listdir(sd):
+                        sf = os.path.join(sd, fn)
+                        df = os.path.join(game_dir, rel_d.replace("/", os.sep), fn)
+                        if os.path.isfile(sf) and (not os.path.exists(df) or os.path.getsize(sf) != os.path.getsize(df)):
+                            os.makedirs(os.path.dirname(df), exist_ok=True)
+                            shutil.copy2(sf, df)
+                            changed = True
+            return changed
 
         state = get_mod_state(target_folder)
         if state == "vanilla_paused":
@@ -262,7 +280,7 @@ def install_modpack(target_folder, options, log_fn):
             p = os.path.join(ms_src, fn)
             if os.path.exists(p):
                 copy_file(p, f"meme_sprites/{fn}")
-        for sub in ("sayori_poses", "monika_poses", "natsuki_poses", "yuri_poses", "fx"):
+        for sub in ("sayori_poses", "monika_poses", "natsuki_poses", "yuri_poses", "fx", "cg"):
             sp = os.path.join(ms_src, sub)
             if os.path.isdir(sp):
                 copy_tree_rel(sp, f"meme_sprites/{sub}")
@@ -274,6 +292,9 @@ def install_modpack(target_folder, options, log_fn):
         menu_bg = os.path.join(MOD_FILES_DIR, "meme_sprites", "menu_bg.png")
         if os.path.exists(menu_bg):
             copy_file(menu_bg, "meme_sprites/menu_bg.png")
+        sega_vid = os.path.join(MOD_FILES_DIR, "meme_sprites", "sega_intro.webm")
+        if os.path.exists(sega_vid):
+            copy_file(sega_vid, "meme_sprites/sega_intro.webm")
         bg_src = os.path.join(MOD_FILES_DIR, "images_classic" if edition == "classic" else "images", "bg")
         if os.path.isdir(bg_src):
             copy_tree_rel(bg_src, "images/bg")

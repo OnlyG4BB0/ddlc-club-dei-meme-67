@@ -624,6 +624,80 @@ init 999 python:
                         _pose_cache[_ckey] = _build_pose_displayable(_tag, _pnum, _elet)
                     _renpy_image.images[_key] = _pose_cache[_ckey]
 
+        # 2B. Override completo di tutte le scene CG (Mauzetung, Il pittore austriaco, BB Netanyahu, Stalin)
+        _cg_w = getattr(config, "screen_width", 1280)
+        _cg_h = getattr(config, "screen_height", 720)
+        _meme_cg_exact = {
+            "n_cg1_bg": "meme_sprites/cg/cg_n1_base.png",
+            "n_cg1_base": "meme_sprites/cg/cg_n1_base.png",
+            "n_cg1_exp1": "meme_sprites/cg/cg_n1_happy.png",
+            "n_cg1_exp2": "meme_sprites/cg/cg_n1_angry.png",
+            "n_cg1_exp3": "meme_sprites/cg/cg_n1_blush.png",
+            "n_cg1_exp4": "meme_sprites/cg/cg_n1_shock.png",
+            "n_cg1_exp5": "meme_sprites/cg/cg_n1_sad.png",
+            "n_cg1b": "meme_sprites/cg/cg_n1_shock.png",
+            "n_cg2_bg": "meme_sprites/cg/cg_n2_base.png",
+            "n_cg2_base": "meme_sprites/cg/cg_n2_base.png",
+            "n_cg2_exp1": "meme_sprites/cg/cg_n2_happy.png",
+            "n_cg2_exp2": "meme_sprites/cg/cg_n2_blush.png",
+            "n_cg3_base": "meme_sprites/cg/cg_n3_base.png",
+            "n_cg3_cake": None,
+            "n_cg3_exp1": "meme_sprites/cg/cg_n3_happy.png",
+            "n_cg3_exp2": "meme_sprites/cg/cg_n3_blush.png",
+            "s_cg1": "meme_sprites/cg/cg_s1_base.png",
+            "s_cg2_base1": "meme_sprites/cg/cg_s2_base.png",
+            "s_cg2_base2": "meme_sprites/cg/cg_s2_base.png",
+            "s_cg2_exp1": "meme_sprites/cg/cg_s2_happy.png",
+            "s_cg2_exp2": "meme_sprites/cg/cg_s2_shock.png",
+            "s_cg2_exp3": "meme_sprites/cg/cg_s2_sad.png",
+            "s_cg3": "meme_sprites/cg/cg_s3_base.png",
+            "y_cg1_base": "meme_sprites/cg/cg_y1_base.png",
+            "y_cg1_exp1": "meme_sprites/cg/cg_y1_happy.png",
+            "y_cg1_exp2": "meme_sprites/cg/cg_y1_blush.png",
+            "y_cg1_exp3": "meme_sprites/cg/cg_y1_shock.png",
+            "y_cg2": "meme_sprites/cg/cg_y2_base.png",
+            "y_cg2_bg": "meme_sprites/cg/cg_y2_base.png",
+            "y_cg2_base": "meme_sprites/cg/cg_y2_base.png",
+            "y_cg2_nochoc": "meme_sprites/cg/cg_y2_base.png",
+            "y_cg2_details": None,
+            "y_cg2_dust1": None,
+            "y_cg2_dust2": None,
+            "y_cg2_dust3": None,
+            "y_cg2_dust4": None,
+            "y_cg2_exp2": "meme_sprites/cg/cg_y2_happy.png",
+            "y_cg2_exp3": "meme_sprites/cg/cg_y2_blush.png",
+            "y_cg3_base": "meme_sprites/cg/cg_y3_base.png",
+            "y_cg3_exp1": "meme_sprites/cg/cg_y3_blush.png",
+            "monika_bg": "meme_sprites/cg/cg_m1_base.png",
+            "monika_bg_highlight": "meme_sprites/cg/cg_m1_base.png",
+            "monika_room": "meme_sprites/cg/cg_m1_base.png",
+            "monika_room_highlight": "meme_sprites/cg/cg_m1_base.png",
+            "monika_scare": "meme_sprites/cg/cg_m1_base.png",
+            "mask": None,
+            "mask_2": None,
+            "mask_3": None,
+            "maskb": None,
+            "mask_child": None,
+        }
+        _cg_disp_cache = {}
+        def _get_cg_disp(p):
+            if p is None:
+                return Null()
+            if p not in _cg_disp_cache:
+                _cg_disp_cache[p] = im.Scale(p, _cg_w, _cg_h)
+            return _cg_disp_cache[p]
+
+        for _cg_name, _cg_path in _meme_cg_exact.items():
+            if _cg_path is None or _meme_file_exists(_cg_path):
+                _renpy_image.images[(_cg_name,)] = _get_cg_disp(_cg_path)
+        for _key in list(_renpy_image.images.keys()):
+            if _key and len(_key) > 1:
+                _joined_cg = "_".join(_key)
+                if _joined_cg in _meme_cg_exact:
+                    _cp = _meme_cg_exact[_joined_cg]
+                    if _cp is None or _meme_file_exists(_cp):
+                        _renpy_image.images[_key] = _get_cg_disp(_cp)
+
     # 3. Musica del menu e delle scene
     if _meme_cfg.get("enable_audio", True):
         if _meme_file_exists("meme_sprites/menu_music.mp3"):
@@ -656,12 +730,27 @@ init 999 python:
             if _menu_tag in _renpy_image.images:
                 _renpy_image.images[_menu_tag] = Null()
 
+    # 4B. Video intro SEGA (Sonic 1) all'apertura del gioco al posto dei titoli iniziali
+    if _meme_cfg.get("enable_menu_bg", True) and _meme_file_exists("meme_sprites/sega_intro.webm"):
+        try:
+            _sega_w = getattr(config, "screen_width", 1280)
+            _sega_h = getattr(config, "screen_height", 720)
+            _renpy_image.images[("intro",)] = Movie(
+                play="meme_sprites/sega_intro.webm",
+                channel="movie",
+                size=(_sega_w, _sega_h),
+                start_image=Solid("#dfdfdf"),
+            )
+        except Exception:
+            pass
+
     # 5. Effetti sonori automatici + HUD Aura live + banner animati
     _meme_sfx_counter = [0]
     _meme_sfx_random_pool = (
         "meme_sprites/sfx/sfx_vine_boom.wav",
         "meme_sprites/sfx/sfx_angle_grinder.mp3",
         "meme_sprites/sfx/sfx_sega.mp3",
+        "meme_sprites/sfx/sfx_vannacci.mp3",
         "meme_sprites/sfx/sfx_fart_reverb.wav",
         "meme_sprites/sfx/sfx_dialup_lag.wav",
         "meme_sprites/sfx/sfx_bruh_sub.wav",
@@ -682,6 +771,7 @@ init 999 python:
         "MOD 1.9 TDI — Turbo attivato",
         "AVVISO — Qualcuno ha acceso il flessibile in classe!",
         "AVVISO — Qualcuno ha acceso la motosega in classe!",
+        "AVVISO — Jingle Bell! Vannacci ha preso la parola in classe!",
         "AVVISO — Troppi panzerotti nel sistema",
     )
     _meme_ping_pool = ("67ms", "420ms", "999ms", "1337ms", "9999ms")
@@ -714,6 +804,14 @@ init 999 python:
             if _meme_cfg.get("enable_audio", True) and _meme_file_exists("meme_sprites/sfx/sfx_sega.mp3"):
                 renpy.sound.play("meme_sprites/sfx/sfx_sega.mp3", channel="sound")
             _meme_update_hud(67, "SEGA ACCESA IN CLASSE! (+67 AURA)", "#ff6b35")
+        except Exception:
+            pass
+
+    def _meme_trigger_vannacci():
+        try:
+            if _meme_cfg.get("enable_audio", True) and _meme_file_exists("meme_sprites/sfx/sfx_vannacci.mp3"):
+                renpy.sound.play("meme_sprites/sfx/sfx_vannacci.mp3", channel="sound")
+            _meme_update_hud(67, "JINGLE BELL! VANNACCI IN CLASSE! (+67 AURA)", "#38bdf8")
         except Exception:
             pass
 
@@ -1244,6 +1342,13 @@ screen meme_aura_hud():
                         padding (6, 3)
                         text_size 11
                         text_color "#ffffff"
+                    textbutton "VANN":
+                        action Function(_meme_trigger_vannacci)
+                        background Solid("#0284c7")
+                        hover_background Solid("#38bdf8")
+                        padding (6, 3)
+                        text_size 11
+                        text_color "#ffffff"
                     textbutton "67!":
                         action Function(_meme_trigger_siren67)
                         background Solid("#e11d48")
@@ -1454,6 +1559,13 @@ screen meme_desktop_dock():
                             action Function(_meme_trigger_sega)
                             background Solid("#9333ea")
                             hover_background Solid("#a855f7")
+                            padding (6, 3)
+                            text_size 10
+                            text_color "#ffffff"
+                        textbutton "VANN":
+                            action Function(_meme_trigger_vannacci)
+                            background Solid("#0284c7")
+                            hover_background Solid("#38bdf8")
                             padding (6, 3)
                             text_size 10
                             text_color "#ffffff"

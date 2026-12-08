@@ -25,11 +25,12 @@ Scarica il pacchetto completo pronto all'uso dalla sezione **Releases**:
   - Switch in 1 click tra **AVVIA MODDATA (Club dei Meme 67!)** e **AVVIA VANILLA (Originale)**
   - Disinstallazione pulita in 1 click
 - **Dialoghi & Lore Italiana Brainrot/Meme**: riscritture e sostituzioni in tutto lo script del gioco.
-- **Personaggi, Pose, Espressioni & Mini-Sticker Chibi personalizzati** per il minigioco delle poesie.
+- **Personaggi, Pose, Espressioni, Scene CG & Mini-Sticker Chibi personalizzati** (inclusi tutti i CG speciali di storia e il minigioco delle poesie).
+- **Intro di apertura SEGA (Sonic 1)** con video + audio al posto dei titoli iniziali standard.
 - **Minigioco delle Poesie "Tarantella 67 Mode"**:
   - 252 parole meme italiane, parole **JACKPOT** (tutte saltano +670 Aura), parole **CURSED**, Combo Streak, **Reroll Parole** e **Scelta Caos 67**
   - Musica **Tarantella Napoletana** di sottofondo
-- **HUD Live + Soundboard In-Game**: contatore `AURA`, `PING`, effetti visivi caotici e pulsanti rapidi (`BOOM`, `FLEX`, `SEGA`, `67!`, `CAOS:ON/OFF`).
+- **HUD Live + Soundboard In-Game**: contatore `AURA`, `PING`, effetti visivi caotici e pulsanti rapidi (`BOOM`, `FLEX`, `SEGA`, `VANN`, `67!`, `CAOS:ON/OFF`).
 - **Virtual Desktop "WAIFU OS 67" (DDLC Plus!)**:
   - 12 sfondi desktop Waifu Full HD (Classic, Neon 2025, Chibi, Bunker RGB) + miniature nella Galleria
   - Reskin completo di Login, Avatar `DUX`, BIOS, Taskbar, Menu Start e loghi delle app
