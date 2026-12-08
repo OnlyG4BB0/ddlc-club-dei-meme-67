@@ -32,15 +32,15 @@ init 999 python:
     # 1. Riscritture dialoghi pulite + lore coerente del Club dei Meme (leggibili, zero "word-salad")
     _meme_full_line_rules = (
         (
-            re.compile(r"Vedo in lontananza una ragazza irritante che corre verso di me.*", re.IGNORECASE),
+            re.compile(r"Vedo in lontananza una ragazza (?:irritante|fastidiosa|seccante) che corre verso di me.*", re.IGNORECASE),
             "Vedo in lontananza qualcuno che corre verso di me sbracciandosi come se avesse appena perso una ranked.",
         ),
         (
-            re.compile(r"Mi sono di nuovo svegliata tardi!", re.IGNORECASE),
+            re.compile(r"Mi sono (?:di nuovo svegliata tardi|svegliata tardi di nuovo|riaddormentata di nuovo)!", re.IGNORECASE),
             "Mi sono svegliato tardi di nuovo... -500 aura già prima delle otto.",
         ),
         (
-            re.compile(r"Stavolta ti ho raggiunto, però!", re.IGNORECASE),
+            re.compile(r"Stavolta ti ho (?:raggiunto|preso|beccato),?\s*però!", re.IGNORECASE),
             "Stavolta ti ho raggiunto però, motore 1.9 TDI in piena forma.",
         ),
         (
@@ -52,7 +52,7 @@ init 999 python:
             r"Che cattiveria \1, così mi azzeri l'aura!",
         ),
         (
-            re.compile(r"Te l'ho già detto, non m'interessa molto entrare in un Club\.", re.IGNORECASE),
+            re.compile(r"Te l'ho già detto, non (?:m'interessa|mi interessa) (?:molto )?entrare in (?:un|nessun) Club\.", re.IGNORECASE),
             "Te l'ho già detto, entrare in un Club non fa proprio per me.",
         ),
         (
@@ -70,6 +70,10 @@ init 999 python:
         (
             re.compile(r"Però non ti prometto niente\.", re.IGNORECASE),
             "Però non ti prometto niente, dipende dal ping.",
+        ),
+        (
+            re.compile(r"Benvenut[oa] nel Club (?:di|della) Letteratura!", re.IGNORECASE),
+            "Benvenuto nel Club dei Meme 67!",
         ),
         # Riscritture battute iconiche inglesi (DDLC Standard senza patch ITA)
         (
@@ -118,21 +122,32 @@ init 999 python:
         (re.compile(r"(?<![A-Za-z0-9_])Natsuki(?!\.chr\b)(?![A-Za-z0-9_])", re.IGNORECASE), "Mauzetung"),
         (re.compile(r"(?<![A-Za-z0-9_])Yuri(?!\.chr\b)(?![A-Za-z0-9_])", re.IGNORECASE), "BB Netanyahu"),
 
-        # Lore coerente del Club (italiano)
+        # Lore coerente del Club (italiano, con accordo articoli singolare/plurale)
         (re.compile(r"\bClub\s+(?:di|della)\s+Letteratura\b", re.IGNORECASE), "Club dei Meme"),
         (re.compile(r"\bClub\s+(?:di|degli)\s+Anime\b", re.IGNORECASE), "Club dei Maranza"),
         (re.compile(r"\bletteratura\b", re.IGNORECASE), "cultura meme"),
         (re.compile(r"\bpoesia\b", re.IGNORECASE), "perla meme"),
         (re.compile(r"\bpoesie\b", re.IGNORECASE), "perle meme"),
+        (re.compile(r"\b(un|il|quel|questo|lo|suo|mio|tuo|ogni|ultimo|primo|altro|nuovo|bel|piccolo|solo|del|al|nel|col)\s+cupcake\b", re.IGNORECASE), r"\1 panzerotto"),
+        (re.compile(r"\b(a|one|this|that|my|your|the)\s+cupcake\b", re.IGNORECASE), r"\1 panzerotto"),
         (re.compile(r"\bcupcake(?:s)?\b", re.IGNORECASE), "panzerotti"),
         (re.compile(r"\bglassa\b", re.IGNORECASE), "crema magica di BB"),
+        (re.compile(r"\b(un|il|quel|questo|lo|suo|mio|tuo|ogni|ultimo|primo|altro|nuovo|bel|piccolo|solo|del|al|nel|col)\s+manga\b", re.IGNORECASE), r"\1 fumetto di Topolino"),
         (re.compile(r"\bmanga\b", re.IGNORECASE), "fumetti di Topolino"),
-        (re.compile(r"\bFestival\b", re.IGNORECASE), "Lucca Comics"),
+        (re.compile(r"\bfestival\b", re.IGNORECASE), "Lucca Comics"),
         (re.compile(r"\bVicepresidente\b", re.IGNORECASE), "Admin"),
         (re.compile(r"\bPresidente\b", re.IGNORECASE), "Capo Supremo"),
         (re.compile(r"\bdi\s+tè\b", re.IGNORECASE), "di Red Bull scaduta"),
-        (re.compile(r"\bil\s+tè\b", re.IGNORECASE), "la Red Bull scaduta"),
-        (re.compile(r"\bdel\s+tè\b", re.IGNORECASE), "della Red Bull scaduta"),
+        (re.compile(r"\bIl\s+tè\b"), "La Red Bull scaduta"),
+        (re.compile(r"\bil\s+tè\b"), "la Red Bull scaduta"),
+        (re.compile(r"\bDel\s+tè\b"), "Della Red Bull scaduta"),
+        (re.compile(r"\bdel\s+tè\b"), "della Red Bull scaduta"),
+        (re.compile(r"\bUn\s+tè\b"), "Una Red Bull scaduta"),
+        (re.compile(r"\bun\s+tè\b"), "una Red Bull scaduta"),
+        (re.compile(r"\bAl\s+tè\b"), "Alla Red Bull scaduta"),
+        (re.compile(r"\bal\s+tè\b"), "alla Red Bull scaduta"),
+        (re.compile(r"\bNel\s+tè\b"), "Nella Red Bull scaduta"),
+        (re.compile(r"\bnel\s+tè\b"), "nella Red Bull scaduta"),
         (re.compile(r"\bcoltello\b", re.IGNORECASE), "cucchiaio di plastica"),
         (re.compile(r"\bcoltelli\b", re.IGNORECASE), "cucchiai di plastica"),
         (re.compile(r"\bpenna\b", re.IGNORECASE), "bacchetta kebab"),
@@ -279,6 +294,12 @@ init 999 python:
     _meme_sfx_last_text = [""]
     _orig_replace_text = config.replace_text
 
+    _MEME_QUOTE_PAIRS = (
+        (u'"', u'"'),
+        (u"\u00ab", u"\u00bb"),
+        (u"\u201c", u"\u201d"),
+    )
+
     def _meme_replace_text(s):
         if _orig_replace_text is not None:
             s = _orig_replace_text(s)
@@ -292,10 +313,17 @@ init 999 python:
         for pattern, replacement in _meme_text_rules:
             s = pattern.sub(replacement, s)
         st = s.strip()
+        _close_q = None
+        try:
+            for _oq, _cq in _MEME_QUOTE_PAIRS:
+                if st.startswith(_oq) and st.endswith(_cq):
+                    _close_q = _cq
+                    break
+        except Exception:
+            _close_q = u'"' if (st.startswith('"') and st.endswith('"')) else None
         if (
-            len(st) >= 28
-            and st.startswith('"')
-            and st.endswith('"')
+            _close_q is not None
+            and len(st) >= 28
             and "aura" not in st.lower()
             and "no cap" not in st.lower()
             and "cursed" not in st.lower()
@@ -308,8 +336,8 @@ init 999 python:
             h = zlib.crc32(raw_b) & 0xFFFFFFFF
             if (h % 10) == 0:
                 tag = _meme_tags[(h // 10) % len(_meme_tags)]
-                s = st[:-1] + tag + '"'
-        if st.startswith('"') and len(st) >= 8:
+                s = st[:-1] + tag + _close_q
+        if _close_q is not None and len(st) >= 8:
             _meme_sfx_last_text[0] = s
         return s
 
@@ -455,51 +483,51 @@ init 999 python:
         _cg_w = getattr(config, "screen_width", 1280)
         _cg_h = getattr(config, "screen_height", 720)
         _meme_cg_exact = {
-            "n_cg1_bg": "meme_sprites/cg/cg_n1_base.png",
-            "n_cg1_base": "meme_sprites/cg/cg_n1_base.png",
-            "n_cg1_exp1": "meme_sprites/cg/cg_n1_happy.png",
-            "n_cg1_exp2": "meme_sprites/cg/cg_n1_angry.png",
-            "n_cg1_exp3": "meme_sprites/cg/cg_n1_blush.png",
-            "n_cg1_exp4": "meme_sprites/cg/cg_n1_shock.png",
-            "n_cg1_exp5": "meme_sprites/cg/cg_n1_sad.png",
-            "n_cg1b": "meme_sprites/cg/cg_n1_shock.png",
-            "n_cg2_bg": "meme_sprites/cg/cg_n2_base.png",
-            "n_cg2_base": "meme_sprites/cg/cg_n2_base.png",
-            "n_cg2_exp1": "meme_sprites/cg/cg_n2_happy.png",
-            "n_cg2_exp2": "meme_sprites/cg/cg_n2_blush.png",
-            "n_cg3_base": "meme_sprites/cg/cg_n3_base.png",
+            "n_cg1_bg": "meme_sprites/cg/cg_n1_base.jpg",
+            "n_cg1_base": "meme_sprites/cg/cg_n1_base.jpg",
+            "n_cg1_exp1": "meme_sprites/cg/cg_n1_happy.jpg",
+            "n_cg1_exp2": "meme_sprites/cg/cg_n1_angry.jpg",
+            "n_cg1_exp3": "meme_sprites/cg/cg_n1_blush.jpg",
+            "n_cg1_exp4": "meme_sprites/cg/cg_n1_shock.jpg",
+            "n_cg1_exp5": "meme_sprites/cg/cg_n1_sad.jpg",
+            "n_cg1b": "meme_sprites/cg/cg_n1_shock.jpg",
+            "n_cg2_bg": "meme_sprites/cg/cg_n2_base.jpg",
+            "n_cg2_base": "meme_sprites/cg/cg_n2_base.jpg",
+            "n_cg2_exp1": "meme_sprites/cg/cg_n2_happy.jpg",
+            "n_cg2_exp2": "meme_sprites/cg/cg_n2_blush.jpg",
+            "n_cg3_base": "meme_sprites/cg/cg_n3_base.jpg",
             "n_cg3_cake": None,
-            "n_cg3_exp1": "meme_sprites/cg/cg_n3_happy.png",
-            "n_cg3_exp2": "meme_sprites/cg/cg_n3_blush.png",
-            "s_cg1": "meme_sprites/cg/cg_s1_base.png",
-            "s_cg2_base1": "meme_sprites/cg/cg_s2_base.png",
-            "s_cg2_base2": "meme_sprites/cg/cg_s2_base.png",
-            "s_cg2_exp1": "meme_sprites/cg/cg_s2_happy.png",
-            "s_cg2_exp2": "meme_sprites/cg/cg_s2_shock.png",
-            "s_cg2_exp3": "meme_sprites/cg/cg_s2_sad.png",
-            "s_cg3": "meme_sprites/cg/cg_s3_base.png",
-            "y_cg1_base": "meme_sprites/cg/cg_y1_base.png",
-            "y_cg1_exp1": "meme_sprites/cg/cg_y1_happy.png",
-            "y_cg1_exp2": "meme_sprites/cg/cg_y1_blush.png",
-            "y_cg1_exp3": "meme_sprites/cg/cg_y1_shock.png",
-            "y_cg2": "meme_sprites/cg/cg_y2_base.png",
-            "y_cg2_bg": "meme_sprites/cg/cg_y2_base.png",
-            "y_cg2_base": "meme_sprites/cg/cg_y2_base.png",
-            "y_cg2_nochoc": "meme_sprites/cg/cg_y2_base.png",
+            "n_cg3_exp1": "meme_sprites/cg/cg_n3_happy.jpg",
+            "n_cg3_exp2": "meme_sprites/cg/cg_n3_blush.jpg",
+            "s_cg1": "meme_sprites/cg/cg_s1_base.jpg",
+            "s_cg2_base1": "meme_sprites/cg/cg_s2_base.jpg",
+            "s_cg2_base2": "meme_sprites/cg/cg_s2_base.jpg",
+            "s_cg2_exp1": "meme_sprites/cg/cg_s2_happy.jpg",
+            "s_cg2_exp2": "meme_sprites/cg/cg_s2_shock.jpg",
+            "s_cg2_exp3": "meme_sprites/cg/cg_s2_sad.jpg",
+            "s_cg3": "meme_sprites/cg/cg_s3_base.jpg",
+            "y_cg1_base": "meme_sprites/cg/cg_y1_base.jpg",
+            "y_cg1_exp1": "meme_sprites/cg/cg_y1_happy.jpg",
+            "y_cg1_exp2": "meme_sprites/cg/cg_y1_blush.jpg",
+            "y_cg1_exp3": "meme_sprites/cg/cg_y1_shock.jpg",
+            "y_cg2": "meme_sprites/cg/cg_y2_base.jpg",
+            "y_cg2_bg": "meme_sprites/cg/cg_y2_base.jpg",
+            "y_cg2_base": "meme_sprites/cg/cg_y2_base.jpg",
+            "y_cg2_nochoc": "meme_sprites/cg/cg_y2_base.jpg",
             "y_cg2_details": None,
             "y_cg2_dust1": None,
             "y_cg2_dust2": None,
             "y_cg2_dust3": None,
             "y_cg2_dust4": None,
-            "y_cg2_exp2": "meme_sprites/cg/cg_y2_happy.png",
-            "y_cg2_exp3": "meme_sprites/cg/cg_y2_blush.png",
-            "y_cg3_base": "meme_sprites/cg/cg_y3_base.png",
-            "y_cg3_exp1": "meme_sprites/cg/cg_y3_blush.png",
-            "monika_bg": "meme_sprites/cg/cg_m1_base.png",
-            "monika_bg_highlight": "meme_sprites/cg/cg_m1_base.png",
-            "monika_room": "meme_sprites/cg/cg_m1_base.png",
-            "monika_room_highlight": "meme_sprites/cg/cg_m1_base.png",
-            "monika_scare": "meme_sprites/cg/cg_m1_base.png",
+            "y_cg2_exp2": "meme_sprites/cg/cg_y2_happy.jpg",
+            "y_cg2_exp3": "meme_sprites/cg/cg_y2_blush.jpg",
+            "y_cg3_base": "meme_sprites/cg/cg_y3_base.jpg",
+            "y_cg3_exp1": "meme_sprites/cg/cg_y3_blush.jpg",
+            "monika_bg": "meme_sprites/cg/cg_m1_base.jpg",
+            "monika_bg_highlight": "meme_sprites/cg/cg_m1_base.jpg",
+            "monika_room": "meme_sprites/cg/cg_m1_base.jpg",
+            "monika_room_highlight": "meme_sprites/cg/cg_m1_base.jpg",
+            "monika_scare": "meme_sprites/cg/cg_m1_base.jpg",
             "mask": None,
             "mask_2": None,
             "mask_3": None,
@@ -552,6 +580,13 @@ init 999 python:
             ("menu_art_m",),
             ("menu_art_n",),
             ("menu_art_y",),
+            ("menu_art_s_ghost",),
+            ("menu_art_m_ghost",),
+            ("menu_art_m_ghost_single",),
+            ("menu_art_n_ghost",),
+            ("menu_art_y_ghost",),
+            ("menu_art_s_glitch",),
+            ("menu_art_s_break",),
             ("menu_logo",),
         ):
             if _menu_tag in _renpy_image.images:
@@ -661,6 +696,20 @@ init 999 python:
             if _meme_cfg.get("enable_audio", True) and _meme_file_exists("meme_sprites/sfx/sfx_vine_boom.wav"):
                 renpy.sound.play("meme_sprites/sfx/sfx_vine_boom.wav", channel="sound")
             _meme_update_hud(67, "+67 AURA! (BOOM)", "#ffd84d")
+        except Exception:
+            pass
+
+    def _meme_stop_sfx():
+        try:
+            renpy.sound.stop(channel="sound")
+            _meme_update_hud(0, "EFFETTI AUDIO FERMATI", "#94a3b8")
+        except Exception:
+            pass
+
+    def _meme_toggle_hud():
+        try:
+            store.meme_hud_open = not getattr(store, "meme_hud_open", True)
+            renpy.restart_interaction()
         except Exception:
             pass
 
@@ -1005,6 +1054,7 @@ default meme_aura = 67
 default meme_ping = "999ms"
 default meme_poem_combo = 0
 default meme_chaos_enabled = True
+default meme_hud_open = True
 default meme_vd_dock_open = True
 
 screen poemgame_word_container(words=[], current_progress=1, max_words=20):
@@ -1135,54 +1185,69 @@ screen meme_aura_hud():
             vbox:
                 spacing 4
                 hbox:
-                    spacing 10
+                    spacing 8
                     yalign 0.5
                     text ("AURA: %+d" % meme_aura) size 17 color ("#5dff8a" if meme_aura >= 0 else "#ff4d5a") outlines [(1, "#000000", 0, 0)]
                     text ("PING: " + meme_ping) size 12 color "#d8d8ff" outlines [(1, "#000000", 0, 0)]
-                hbox:
-                    spacing 4
-                    textbutton "BOOM":
-                        action Function(_meme_panic_boom)
-                        background Solid("#d93246")
-                        hover_background Solid("#ff4d63")
-                        padding (6, 3)
+                    textbutton ("-" if meme_hud_open else "+"):
+                        action Function(_meme_toggle_hud)
+                        background Solid("#334155")
+                        hover_background Solid("#64748b")
+                        padding (6, 1)
                         text_size 11
                         text_color "#ffffff"
-                    textbutton "FLEX":
-                        action Function(_meme_trigger_flex)
-                        background Solid("#d97706")
-                        hover_background Solid("#f59e0b")
-                        padding (6, 3)
-                        text_size 11
-                        text_color "#ffffff"
-                    textbutton "SEGA":
-                        action Function(_meme_trigger_sega)
-                        background Solid("#9333ea")
-                        hover_background Solid("#a855f7")
-                        padding (6, 3)
-                        text_size 11
-                        text_color "#ffffff"
-                    textbutton "VANN":
-                        action Function(_meme_trigger_vannacci)
-                        background Solid("#0284c7")
-                        hover_background Solid("#38bdf8")
-                        padding (6, 3)
-                        text_size 11
-                        text_color "#ffffff"
-                    textbutton "67!":
-                        action Function(_meme_trigger_siren67)
-                        background Solid("#e11d48")
-                        hover_background Solid("#f43f5e")
-                        padding (6, 3)
-                        text_size 11
-                        text_color "#ffffff"
-                    textbutton ("CAOS:ON" if meme_chaos_enabled else "CAOS:OFF"):
-                        action Function(_meme_toggle_chaos)
-                        background Solid("#0f766e" if meme_chaos_enabled else "#475569")
-                        hover_background Solid("#14b8a6")
-                        padding (6, 3)
-                        text_size 11
-                        text_color "#ffffff"
+                if meme_hud_open:
+                    hbox:
+                        spacing 4
+                        textbutton "BOOM":
+                            action Function(_meme_panic_boom)
+                            background Solid("#d93246")
+                            hover_background Solid("#ff4d63")
+                            padding (6, 3)
+                            text_size 11
+                            text_color "#ffffff"
+                        textbutton "FLEX":
+                            action Function(_meme_trigger_flex)
+                            background Solid("#d97706")
+                            hover_background Solid("#f59e0b")
+                            padding (6, 3)
+                            text_size 11
+                            text_color "#ffffff"
+                        textbutton "SEGA":
+                            action Function(_meme_trigger_sega)
+                            background Solid("#9333ea")
+                            hover_background Solid("#a855f7")
+                            padding (6, 3)
+                            text_size 11
+                            text_color "#ffffff"
+                        textbutton "VANN":
+                            action Function(_meme_trigger_vannacci)
+                            background Solid("#0284c7")
+                            hover_background Solid("#38bdf8")
+                            padding (6, 3)
+                            text_size 11
+                            text_color "#ffffff"
+                        textbutton "67!":
+                            action Function(_meme_trigger_siren67)
+                            background Solid("#e11d48")
+                            hover_background Solid("#f43f5e")
+                            padding (6, 3)
+                            text_size 11
+                            text_color "#ffffff"
+                        textbutton "STOP":
+                            action Function(_meme_stop_sfx)
+                            background Solid("#475569")
+                            hover_background Solid("#64748b")
+                            padding (6, 3)
+                            text_size 11
+                            text_color "#ffffff"
+                        textbutton ("CAOS:ON" if meme_chaos_enabled else "CAOS:OFF"):
+                            action Function(_meme_toggle_chaos)
+                            background Solid("#0f766e" if meme_chaos_enabled else "#475569")
+                            hover_background Solid("#14b8a6")
+                            padding (6, 3)
+                            text_size 11
+                            text_color "#ffffff"
 
 screen meme_flash_banner(msg="+67 AURA!", col="#ffd84d"):
     zorder 95
@@ -1393,6 +1458,13 @@ screen meme_desktop_dock():
                             action Function(_meme_trigger_siren67)
                             background Solid("#e11d48")
                             hover_background Solid("#f43f5e")
+                            padding (6, 3)
+                            text_size 10
+                            text_color "#ffffff"
+                        textbutton "STOP":
+                            action Function(_meme_stop_sfx)
+                            background Solid("#475569")
+                            hover_background Solid("#64748b")
                             padding (6, 3)
                             text_size 10
                             text_color "#ffffff"

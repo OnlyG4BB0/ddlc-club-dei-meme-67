@@ -8,7 +8,7 @@ Modpack italiana completa (parodia/meme) per **Doki Doki Literature Club Plus!**
 
 Scarica il pacchetto completo pronto all'uso dalla sezione **Releases**:
 
-- **Download diretto ZIP (135 MB):** [DDLC_ClubDeiMeme67_Modpack.zip](https://github.com/OnlyG4BB0/ddlc-club-dei-meme-67/releases/latest/download/DDLC_ClubDeiMeme67_Modpack.zip)
+- **Download diretto ZIP (ottimizzato ~139 MB):** [DDLC_ClubDeiMeme67_Modpack.zip](https://github.com/OnlyG4BB0/ddlc-club-dei-meme-67/releases/latest/download/DDLC_ClubDeiMeme67_Modpack.zip)
 - **Pagina Releases:** [Tutte le release](https://github.com/OnlyG4BB0/ddlc-club-dei-meme-67/releases/latest)
 
 ## Compatibilità
@@ -26,17 +26,18 @@ Scarica il pacchetto completo pronto all'uso dalla sezione **Releases**:
   - Switch in 1 click tra **AVVIA MODDATA (Club dei Meme 67!)** e **AVVIA VANILLA (Originale)**
   - **Installatore Patch ITA 1-click** (da file `.zip`) per chi gioca da DDLC Standard
   - Disinstallazione pulita in 1 click
-- **Dialoghi & Lore Italiana Brainrot/Meme**: riscritture e sostituzioni in tutto lo script del gioco.
-- **Personaggi, Pose, Espressioni, Scene CG & Mini-Sticker Chibi personalizzati** (inclusi tutti i CG speciali di storia e il minigioco delle poesie).
+- **Dialoghi & Lore Italiana pulita e leggibile**: riscritture coerenti del Club dei Meme con accordo articoli singolare/plurale e supporto a tutte le virgolette (`"..."`, `«...»`, `“...”`).
+- **Personaggi, 20 Espressioni rifinite, 28 Scene CG, 20 Titoli di Coda & 10 Mini-Sticker Chibi personalizzati** (copertura completa dall'Atto 1 fino ai titoli di coda finali, incluso il menu fantasma dell'Atto 2).
 - **Intro di apertura SEGA (Sonic 1)** con video + audio al posto dei titoli iniziali standard.
 - **Minigioco delle Poesie "Tarantella 67 Mode"**:
   - 252 parole meme italiane, parole **JACKPOT** (tutte saltano +670 Aura), parole **CURSED**, Combo Streak, **Reroll Parole** e **Scelta Caos 67**
   - Musica **Tarantella Napoletana** di sottofondo
-- **HUD Live + Soundboard In-Game**: contatore `AURA`, `PING`, effetti visivi caotici e pulsanti rapidi (`BOOM`, `FLEX`, `SEGA`, `VANN`, `67!`, `CAOS:ON/OFF`).
+- **HUD Live + Soundboard In-Game**: contatore `AURA`, `PING`, tasto **`-`/`+`** per ridurre a icona, tasto **`STOP`** per silenziare subito gli effetti lunghi e pulsanti rapidi (`BOOM`, `FLEX`, `SEGA`, `VANN`, `67!`, `CAOS:ON/OFF`).
 - **Virtual Desktop "WAIFU OS 67" (DDLC Plus!)**:
   - 12 sfondi desktop Waifu Full HD (Classic, Neon 2025, Chibi, Bunker RGB) + miniature nella Galleria
+  - 14 card Side Story personalizzate (attive e bloccate) + banner `iap_plus_monika.png`
   - Reskin completo di Login, Avatar `DUX`, BIOS, Taskbar, Menu Start e loghi delle app
-  - **Dock Live sul Desktop** per cambiare sfondo Waifu, musica ed effetti sonori in 1 click
+  - **Dock Live sul Desktop** per cambiare sfondo Waifu, musica ed effetti sonori in 1 click (incluso `STOP`)
 - **Ambientazioni e Musiche custom** per menu, aula, strada, bunker RGB e laboratorio kebab.
 
 ### Anteprima Virtual Desktop (WAIFU OS 67)

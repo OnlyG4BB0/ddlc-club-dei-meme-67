@@ -40,7 +40,7 @@ MANIFEST_NAME = ".meme_mod_manifest.json"
 CONFIG_NAME = "meme_mod_config.json"
 STASH_DIR_NAME = ".meme_mod_disabled"
 
-APP_VERSION = "1.0.6"
+APP_VERSION = "1.1.0"
 GITHUB_REPO = "OnlyG4BB0/ddlc-club-dei-meme-67"
 GITHUB_LATEST_API = f"https://api.github.com/repos/{GITHUB_REPO}/releases/latest"
 PATCH_ITA_URL = "https://alliceteam.altervista.org/doki-doki-literature-club-patch-ita/"
@@ -338,6 +338,7 @@ def set_launch_mode(target_folder, mode, log_fn, options=None):
 
         _stash_folders = (
             (os.path.join("images", "bg"), "images_bg"),
+            (os.path.join("images", "cg"), "images_cg"),
             (os.path.join("images", "gallery_images"), "images_gallery_images"),
             (os.path.join("images", "gallery_thumbnails"), "images_gallery_thumbnails"),
             (os.path.join("gui", "poemgame"), "gui_poemgame"),
@@ -376,24 +377,81 @@ def set_launch_mode(target_folder, mode, log_fn, options=None):
                     if os.path.exists(old_rpyc):
                         os.remove(old_rpyc)
                     changed = True
-            # Sincronizza anche eventuali nuovi asset (intro SEGA, CG custom, nuovi SFX come Vannacci)
-            for rel_f in ("meme_sprites/sega_intro.webm",):
-                sf = os.path.join(MOD_FILES_DIR, rel_f.replace("/", os.sep))
-                df = os.path.join(game_dir, rel_f.replace("/", os.sep))
-                if os.path.exists(sf) and (not os.path.exists(df) or os.path.getsize(sf) != os.path.getsize(df)):
+
+            def _sync_file(sf, df):
+                nonlocal changed
+                if not os.path.isfile(sf):
+                    return
+                need = (
+                    (not os.path.exists(df))
+                    or (os.path.getsize(sf) != os.path.getsize(df))
+                    or (int(os.path.getmtime(sf)) > int(os.path.getmtime(df)) + 1)
+                )
+                if need:
                     os.makedirs(os.path.dirname(df), exist_ok=True)
                     shutil.copy2(sf, df)
                     changed = True
-            for rel_d in ("meme_sprites/cg", "meme_sprites/sfx"):
-                sd = os.path.join(MOD_FILES_DIR, rel_d.replace("/", os.sep))
-                if os.path.isdir(sd):
-                    for fn in os.listdir(sd):
-                        sf = os.path.join(sd, fn)
-                        df = os.path.join(game_dir, rel_d.replace("/", os.sep), fn)
-                        if os.path.isfile(sf) and (not os.path.exists(df) or os.path.getsize(sf) != os.path.getsize(df)):
-                            os.makedirs(os.path.dirname(df), exist_ok=True)
-                            shutil.copy2(sf, df)
-                            changed = True
+
+            def _sync_tree(src_root, dst_root):
+                if not os.path.isdir(src_root):
+                    return
+                for r, _, files in os.walk(src_root):
+                    for fn in files:
+                        sf = os.path.join(r, fn)
+                        rel = os.path.relpath(sf, src_root)
+                        _sync_file(sf, os.path.join(dst_root, rel))
+
+            for rel_f in (
+                "meme_sprites/sayori.png",
+                "meme_sprites/monika.png",
+                "meme_sprites/natsuki.png",
+                "meme_sprites/yuri.png",
+                "meme_sprites/menu_bg.png",
+                "meme_sprites/menu_music.mp3",
+                "meme_sprites/sega_intro.webm",
+            ):
+                _sync_file(
+                    os.path.join(MOD_FILES_DIR, rel_f.replace("/", os.sep)),
+                    os.path.join(game_dir, rel_f.replace("/", os.sep)),
+                )
+
+            sync_dirs = [
+                ("meme_sprites/sayori_poses", "meme_sprites/sayori_poses"),
+                ("meme_sprites/monika_poses", "meme_sprites/monika_poses"),
+                ("meme_sprites/natsuki_poses", "meme_sprites/natsuki_poses"),
+                ("meme_sprites/yuri_poses", "meme_sprites/yuri_poses"),
+                ("meme_sprites/fx", "meme_sprites/fx"),
+                ("meme_sprites/cg", "meme_sprites/cg"),
+                ("meme_sprites/bgm", "meme_sprites/bgm"),
+                ("meme_sprites/sfx", "meme_sprites/sfx"),
+                ("gui/poemgame", "gui/poemgame"),
+                ("images/cg", "images/cg"),
+                ("images_classic/bg" if edition == "classic" else "images/bg", "images/bg"),
+            ]
+            if edition == "plus":
+                sync_dirs.extend([
+                    ("images/gallery_images", "images/gallery_images"),
+                    ("images/gallery_thumbnails", "images/gallery_thumbnails"),
+                    ("gui/virtual_desktop", "gui/virtual_desktop"),
+                ])
+            for src_rel, dst_rel in sync_dirs:
+                _sync_tree(
+                    os.path.join(MOD_FILES_DIR, src_rel.replace("/", os.sep)),
+                    os.path.join(game_dir, dst_rel.replace("/", os.sep)),
+                )
+
+            # Rimuove eventuali vecchi CG .png obsoleti sostituiti dai .jpg v1.1.0
+            cg_dst = os.path.join(game_dir, "meme_sprites", "cg")
+            if os.path.isdir(cg_dst):
+                for fn in os.listdir(cg_dst):
+                    if fn.lower().endswith(".png"):
+                        jpg_twin = os.path.join(cg_dst, os.path.splitext(fn)[0] + ".jpg")
+                        if os.path.exists(jpg_twin):
+                            try:
+                                os.remove(os.path.join(cg_dst, fn))
+                                changed = True
+                            except Exception:
+                                pass
             return changed
 
         state = get_mod_state(target_folder)
@@ -408,6 +466,7 @@ def set_launch_mode(target_folder, mode, log_fn, options=None):
 
             _restore_folders = (
                 ("images_bg", os.path.join("images", "bg")),
+                ("images_cg", os.path.join("images", "cg")),
                 ("images_gallery_images", os.path.join("images", "gallery_images")),
                 ("images_gallery_thumbnails", os.path.join("images", "gallery_thumbnails")),
                 ("gui_poemgame", os.path.join("gui", "poemgame")),
@@ -488,9 +547,23 @@ def install_modpack(target_folder, options, log_fn):
             sp = os.path.join(ms_src, sub)
             if os.path.isdir(sp):
                 copy_tree_rel(sp, f"meme_sprites/{sub}")
+        # Rimuove eventuali vecchi CG .png di versioni precedenti sostituiti dai .jpg
+        cg_dst_dir = os.path.join(game_dir, "meme_sprites", "cg")
+        if os.path.isdir(cg_dst_dir):
+            for old_fn in os.listdir(cg_dst_dir):
+                if old_fn.lower().endswith(".png"):
+                    twin = os.path.join(cg_dst_dir, os.path.splitext(old_fn)[0] + ".jpg")
+                    if os.path.exists(twin):
+                        try:
+                            os.remove(os.path.join(cg_dst_dir, old_fn))
+                        except Exception:
+                            pass
         pg_src = os.path.join(MOD_FILES_DIR, "gui", "poemgame")
         if os.path.isdir(pg_src):
             copy_tree_rel(pg_src, "gui/poemgame")
+        cg_cred_src = os.path.join(MOD_FILES_DIR, "images", "cg")
+        if os.path.isdir(cg_cred_src):
+            copy_tree_rel(cg_cred_src, "images/cg")
 
     if options["backgrounds"]:
         menu_bg = os.path.join(MOD_FILES_DIR, "meme_sprites", "menu_bg.png")
@@ -579,6 +652,7 @@ def uninstall_modpack(target_folder, log_fn):
     for drel in (
         "meme_sprites",
         os.path.join("images", "bg"),
+        os.path.join("images", "cg"),
         os.path.join("images", "gallery_images"),
         os.path.join("images", "gallery_thumbnails"),
         os.path.join("gui", "poemgame"),
@@ -844,10 +918,10 @@ class ModpackLauncherApp(tk.Tk):
         ).pack(anchor="w", pady=(0, 4))
 
         checks = [
-            (self.opt_sprites, "Sprite custom + espressioni (Sayori, Stalin, Mauzetung, BB)"),
-            (self.opt_dialogues, "Dialoghi nosense 67, HUD Aura live & tasto BOOM"),
-            (self.opt_backgrounds, "Menu custom, aule con graffiti 67 & location assurde"),
-            (self.opt_audio, "Musica menu, 4 BGM meme & 6 effetti sonori"),
+            (self.opt_sprites, "Sprite, 20 espressioni, 28 CG storia, 20 Crediti & Chibi"),
+            (self.opt_dialogues, "Dialoghi Club 67 puliti, HUD Aura/STOP & Minigioco"),
+            (self.opt_backgrounds, "Intro SEGA, Menu custom, Sfondi 67 & WAIFU OS 67"),
+            (self.opt_audio, "Tarantella, 4 BGM, SFX & Soundboard (FLEX/SEGA/VANN)"),
         ]
         for var, label in checks:
             tk.Checkbutton(
