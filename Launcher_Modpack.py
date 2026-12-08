@@ -12,6 +12,7 @@ import shutil
 import subprocess
 import sys
 import tkinter as tk
+import webbrowser
 from tkinter import filedialog, messagebox, ttk
 
 try:
@@ -663,6 +664,11 @@ class ModpackLauncherApp(tk.Tk):
         r_uninst = tk.Frame(c3, bg=DDLC_WHITE)
         r_uninst.pack(fill="x", pady=(6, 0))
         make_ddlc_button(
+            r_uninst, "♥ Patch ITA Dialoghi (DDLC Standard)", self._open_ita_patch,
+            bg="#e6f7ff", hover_bg="#cceeff", fg="#0b5394", border="#85c1e9",
+            font=("Segoe UI", 8, "bold"), padx=8, pady=5,
+        ).pack(fill="x", pady=(0, 5))
+        make_ddlc_button(
             r_uninst, "✕ Disinstalla Modpack (Ripristina DDLC Originale)", self._on_uninstall,
             bg="#fff0f3", hover_bg="#ffd6df", fg="#a61e3e", border="#f29cb0",
             font=("Segoe UI", 8, "bold"), padx=8, pady=5,
@@ -780,6 +786,24 @@ class ModpackLauncherApp(tk.Tk):
             os.startfile(target)
         else:
             messagebox.showwarning("Cartella non valida", "Seleziona prima una cartella esistente.")
+
+    def _open_ita_patch(self):
+        url = "https://alliceteam.altervista.org/doki-doki-literature-club-pc-mac-patch-ita/"
+        try:
+            webbrowser.open(url)
+        except Exception:
+            pass
+        self._say(
+            "Aperto il link della Patch ITA per DDLC Standard! Copia la cartella 'game' della patch in DDLC e poi clicca AVVIA MODDATA~"
+        )
+        messagebox.showinfo(
+            "Patch Italiana per DDLC Standard ♥",
+            "Su DDLC Standard i menu, il minigioco e i meme sono già in italiano!\n\n"
+            "Per avere TUTTI i dialoghi del gioco base in italiano:\n"
+            "1. Scarica la Patch ITA gratuita dalla pagina appena aperta (All-Ice Team).\n"
+            "2. Copia la cartella 'game' della patch nella tua cartella di DDLC.\n"
+            "3. Torna qui e clicca 'AVVIA MODDATA': tutti i nostri meme italiani si attiveranno sopra!",
+        )
 
     def _test_boom(self):
         wav = os.path.join(MOD_FILES_DIR, "meme_sprites", "sfx", "sfx_vine_boom.wav")

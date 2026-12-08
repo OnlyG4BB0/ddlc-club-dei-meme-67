@@ -20,3 +20,9 @@ COME DISINSTALLARE:
 - Apri il launcher, seleziona la cartella di DDLC e clicca "DISINSTALLA".
   Tutti i file della mod verranno rimossi in modo pulito, riportando il gioco
   allo stato originale senza toccare i salvataggi.
+
+DDLC STANDARD IN ITALIANO:
+- Menu, interfaccia, minigioco poesie e meme sono già in italiano in automatico!
+- Per tradurre in italiano anche tutti i dialoghi base di DDLC Standard,
+  clicca "Patch ITA Dialoghi (DDLC Standard)" nel Launcher (All-Ice Team),
+  copia la cartella 'game' della patch in DDLC e poi avvia MODDATA!

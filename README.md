@@ -49,6 +49,15 @@ Scarica il pacchetto completo pronto all'uso dalla sezione **Releases**:
 4. Verifica o seleziona la cartella principale del tuo DDLC (dove si trova `DDLC.exe`).
 5. Clicca **AVVIA MODDATA** per giocare con la mod oppure **AVVIA VANILLA** per tornare subito al gioco originale.
 
+## DDLC Standard in Italiano
+
+Su **DDLC Standard (1.1.1)** il gioco base è in inglese, ma questa modpack include già:
+- **Menu, impostazioni, interfaccia, HUD, minigioco delle poesie e meme automaticamente in italiano**, più sostituzioni meme anche sulle battute inglesi.
+- **Vuoi tradurre in italiano anche tutti gli 8.000+ dialoghi base di DDLC Standard?**
+  1. Scarica la **Patch Italiana gratuita** (All-Ice Team / Project Magnus Opera): https://alliceteam.altervista.org/doki-doki-literature-club-pc-mac-patch-ita/ *(puoi aprirla anche dal pulsante **"Patch ITA Dialoghi"** nel nostro Launcher)*.
+  2. Copia la cartella `game` della patch dentro la cartella di DDLC Standard.
+  3. Torna nel nostro Launcher e clicca **AVVIA MODDATA**: tutte le riscritture meme italiane si attiveranno automaticamente sopra la traduzione!
+
 ## Come Disinstallare
 
 Apri `DDLC_ClubDeiMeme67_Launcher.exe`, seleziona la cartella del gioco e clicca **DISINSTALLA**. Tutti i file aggiunti dalla mod verranno rimossi senza toccare i tuoi salvataggi.

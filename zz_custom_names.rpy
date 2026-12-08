@@ -75,6 +75,47 @@ init 999 python:
             re.compile(r"Però non ti prometto niente\.", re.IGNORECASE),
             "Però zero promesse bro, dipende dal mio ping.",
         ),
+        # Riscritture battute iconiche inglesi (DDLC Standard senza patch ITA)
+        (
+            re.compile(r"I see an annoying girl running toward me from the distance.*", re.IGNORECASE),
+            "Vedo in lontananza un soggetto con zero aura che corre verso di me sbracciandosi come se avesse appena perso una ranked.",
+        ),
+        (
+            re.compile(r"Heeeee+y+!+", re.IGNORECASE),
+            "OEEE BROOO!! FERMA TUTTO!!",
+        ),
+        (
+            re.compile(r"I overslept again!", re.IGNORECASE),
+            "Mi sono svegliato tardi di nuovo bro! -500 aura istantanei!",
+        ),
+        (
+            re.compile(r"But I caught you this time!", re.IGNORECASE),
+            "Stavolta ti ho preso però, velocità 1.9 TDI no cap!",
+        ),
+        (
+            re.compile(r"Maybe, but only because I decided to stop and wait for you\.", re.IGNORECASE),
+            "Già, ma solo perché mi ero fermato a farmare aura sulle strisce.",
+        ),
+        (
+            re.compile(r"Eee+h+, you say that like you were thinking about ignoring me!", re.IGNORECASE),
+            "Bro zero aura, parli come se volessi lasciarmi visualizzato! -1000 aura!",
+        ),
+        (
+            re.compile(r"I told you already, I'm really not interested in joining any clubs\.", re.IGNORECASE),
+            "Bro te l'ho già detto, entrare in un Club mi azzera completamente l'aura.",
+        ),
+        (
+            re.compile(r"The school day is as ordinary as ever, and it's over before I know it\.", re.IGNORECASE),
+            "La giornata nel bunker del Wi-Fi scorre con zero aura e 999ms di ping, finché finalmente suona la campanella.",
+        ),
+        (
+            re.compile(r"Welcome to the Literature Club!", re.IGNORECASE),
+            "Benvenuto nel leggendario Club dei Meme 67! (+1000 aura)",
+        ),
+        (
+            re.compile(r"This game is not suitable for children.*", re.IGNORECASE),
+            "ATTENZIONE: questo modpack contiene 67, zero aura, tarantella napoletana e troppi panzerotti.",
+        ),
     )
 
     _meme_text_rules = (
@@ -223,7 +264,161 @@ init 999 python:
         (re.compile(r"\bmagia\b", re.IGNORECASE), "Crema di BB"),
         (re.compile(r"\bnuvole\b", re.IGNORECASE), "Panda 4x4 Volanti"),
         (re.compile(r"\bstelle\b", re.IGNORECASE), "LED RGB"),
+
+        # Sostituzioni meme italiane anche sui dialoghi inglesi di DDLC Standard
+        (re.compile(r"\bAnime\s+Club\b", re.IGNORECASE), "Club dei Maranza"),
+        (re.compile(r"\bVice\s+President\b", re.IGNORECASE), "Admin"),
+        (re.compile(r"\bPresident\b", re.IGNORECASE), "Capo Supremo"),
+        (re.compile(r"\bI\s+can't\s+believe\b", re.IGNORECASE), "Bro impossibile, zero aura:"),
+        (re.compile(r"\bGood\s+morning\b", re.IGNORECASE), "Buongiornissimo bro (+1000 aura)"),
+        (re.compile(r"\bThank\s+you\b", re.IGNORECASE), "Bella bro (+100 aura)"),
+        (re.compile(r"\bThanks\b", re.IGNORECASE), "Bella bro (+100 aura)"),
+        (re.compile(r"\bI'm\s+sorry\b", re.IGNORECASE), "L clamorosa bro (-200 aura)"),
+        (re.compile(r"\bSorry\b", re.IGNORECASE), "Scusa bro (-50 aura)"),
+        (re.compile(r"\bReally\?", re.IGNORECASE), "No cap fra?"),
+        (re.compile(r"\bWait\b", re.IGNORECASE), "Ferma tutto bro"),
+        (re.compile(r"\bAmazing\b", re.IGNORECASE), "Leggendario (+500 aura)"),
+        (re.compile(r"\bAwesome\b", re.IGNORECASE), "Leggendario, aura infinita"),
+        (re.compile(r"\bImpossible\b", re.IGNORECASE), "Skill issue clamoroso"),
+        (re.compile(r"\bPerfect\b", re.IGNORECASE), "Cucinato alla perfezione (+500 aura)"),
+        (re.compile(r"\bHello\b", re.IGNORECASE), "Bella fra"),
+        (re.compile(r"\bliterature\b", re.IGNORECASE), "cultura meme"),
+        (re.compile(r"\bpoetry\b", re.IGNORECASE), "cultura meme"),
+        (re.compile(r"\bpoems\b", re.IGNORECASE), "perle meme"),
+        (re.compile(r"\bpoem\b", re.IGNORECASE), "perla meme"),
+        (re.compile(r"\btea\b", re.IGNORECASE), "Red Bull scaduta"),
+        (re.compile(r"\bknives\b", re.IGNORECASE), "cucchiai di plastica"),
+        (re.compile(r"\bknife\b", re.IGNORECASE), "cucchiaio di plastica"),
+        (re.compile(r"\bpens\b", re.IGNORECASE), "bacchette kebab"),
+        (re.compile(r"\bpen\b", re.IGNORECASE), "bacchetta kebab"),
+        (re.compile(r"\bschool\b", re.IGNORECASE), "bunker del Wi-Fi"),
+        (re.compile(r"\bclassroom\b", re.IGNORECASE), "taverna abusiva"),
+        (re.compile(r"\bhomework\b", re.IGNORECASE), "tasse arretrate"),
+        (re.compile(r"\bteacher\b", re.IGNORECASE), "boss finale"),
+        (re.compile(r"\bdesks\b", re.IGNORECASE), "altari dei meme"),
+        (re.compile(r"\bdesk\b", re.IGNORECASE), "altare dei meme"),
+        (re.compile(r"\bchairs\b", re.IGNORECASE), "sedie da gaming RGB"),
+        (re.compile(r"\bchair\b", re.IGNORECASE), "sedia da gaming RGB"),
+        (re.compile(r"\bbackpack\b", re.IGNORECASE), "valigetta sospetta"),
+        (re.compile(r"\bfriends\b", re.IGNORECASE), "complici"),
+        (re.compile(r"\bfriend\b", re.IGNORECASE), "complice"),
+        (re.compile(r"\bheart\b", re.IGNORECASE), "motore 1.9 TDI"),
+        (re.compile(r"\bsmile\b", re.IGNORECASE), "ghigno sospetto"),
+        (re.compile(r"\bvoice\b", re.IGNORECASE), "voce con autotune"),
+        (re.compile(r"\bmusic\b", re.IGNORECASE), "techno a palla"),
+        (re.compile(r"\bkitchen\b", re.IGNORECASE), "laboratorio clandestino"),
+        (re.compile(r"\bfood\b", re.IGNORECASE), "kebab con cipolla"),
+        (re.compile(r"\blunch\b", re.IGNORECASE), "kebab delle tre"),
+        (re.compile(r"\bdinner\b", re.IGNORECASE), "abbuffata illegale"),
+        (re.compile(r"\bbreakfast\b", re.IGNORECASE), "caffè e panzerotto"),
+        (re.compile(r"\bbedroom\b", re.IGNORECASE), "grotta del gaming"),
+        (re.compile(r"\bhouse\b", re.IGNORECASE), "castello gonfiabile"),
+        (re.compile(r"\bdreams\b", re.IGNORECASE), "allucinazioni potenti"),
+        (re.compile(r"\bdream\b", re.IGNORECASE), "allucinazione potente"),
+        (re.compile(r"\bworld\b", re.IGNORECASE), "server Discord"),
+        (re.compile(r"\bhead\b", re.IGNORECASE), "CPU surriscaldata"),
+        (re.compile(r"\bmind\b", re.IGNORECASE), "RAM da 2GB"),
+        (re.compile(r"\bweird\b", re.IGNORECASE), "completamente cursed"),
+        (re.compile(r"\bstrange\b", re.IGNORECASE), "completamente cursed"),
+        (re.compile(r"\bcute\b", re.IGNORECASE), "super cringe"),
+        (re.compile(r"\bmoney\b", re.IGNORECASE), "V-Bucks"),
+        (re.compile(r"\bphone\b", re.IGNORECASE), "mattoncino Nokia"),
+        (re.compile(r"\bcomputer\b", re.IGNORECASE), "tostapane da gaming"),
+        (re.compile(r"\bsecrets\b", re.IGNORECASE), "complotti assurdi"),
+        (re.compile(r"\bsecret\b", re.IGNORECASE), "complotto assurdo"),
+        (re.compile(r"\bbooks\b", re.IGNORECASE), "manuali segreti del Kebab"),
+        (re.compile(r"\bbook\b", re.IGNORECASE), "manuale segreto del Kebab"),
     )
+
+    # Traduzione automatica UI e Menu in italiano per DDLC Standard (Ren'Py 6.99)
+    _MEME_STD_UI_IT = {
+        "New Game": "Nuova Partita",
+        "Load Game": "Carica Partita",
+        "Save Game": "Salva Partita",
+        "Settings": "Impostazioni",
+        "Help": "Aiuto",
+        "Quit": "Esci",
+        "History": "Cronologia",
+        "Main Menu": "Menu Principale",
+        "Return": "Indietro",
+        "About": "Info",
+        "Skip": "Salta",
+        "Auto": "Auto",
+        "Save": "Salva",
+        "Load": "Carica",
+        "Q.Save": "Salva V.",
+        "Q.Load": "Carica V.",
+        "Prefs": "Opzioni",
+        "Display": "Schermo",
+        "Window": "Finestra",
+        "Fullscreen": "Schermo Intero",
+        "Rollback Side": "Lato Riavvolgimento",
+        "Disable": "Disattiva",
+        "Left": "Sinistra",
+        "Right": "Destra",
+        "Unseen Text": "Testo Non Letto",
+        "After Choices": "Dopo le Scelte",
+        "Transitions": "Transizioni",
+        "Text Speed": "Velocità Testo",
+        "Auto-Forward Time": "Velocità Auto",
+        "Music Volume": "Volume Musica",
+        "Sound Volume": "Volume Effetti",
+        "Voice Volume": "Volume Voce",
+        "Mute All": "Muta Tutto",
+        "Test": "Prova",
+        "Yes": "Sì",
+        "No": "No",
+        "OK": "OK",
+        "Cancel": "Annulla",
+        "Are you sure?": "Sei sicuro bro?",
+        "Are you sure you want to quit?": "Vuoi davvero uscire dal Club dei Meme 67?",
+        "Are you sure you want to return to the main menu?\nThis will lose unsaved progress.": "Tornare al menu principale?\nI progressi non salvati andranno persi.",
+        "Are you sure you want to overwrite your save?": "Vuoi sovrascrivere questo salvataggio?",
+        "Loading will lose unsaved progress.\nAre you sure you want to do this?": "Caricare farà perdere i progressi non salvati.\nVuoi continuare?",
+        "Are you sure you want to delete this save?": "Vuoi eliminare questo salvataggio?",
+        "empty slot": "slot vuoto",
+        "Automatic saves": "Salvataggi automatici",
+        "Quick saves": "Salvataggi rapidi",
+        "Skipping": "Avanzamento rapido",
+        "Please enter your name.": "Inserisci il tuo nome (es. DUX):",
+        "Please enter your name": "Inserisci il tuo nome (es. DUX)",
+        "The dialogue history is empty.": "La cronologia dei dialoghi è vuota.",
+        "I agree.": "Accetto (+67 Aura)",
+        "By playing Doki Doki Literature Club, you agree that you are at least 13 years of age, and you consent to your exposure of highly disturbing content.": "Giocando al Club dei Meme 67 confermi di avere almeno 13 anni e di essere pronto a zero aura, tarantella napoletana e contenuti disturbanti.",
+        "Keyboard": "Tastiera",
+        "Mouse": "Mouse",
+        "Gamepad": "Controller",
+        "Enter": "Invio",
+        "Space": "Spazio",
+        "Escape": "Esc",
+        "Ctrl": "Ctrl",
+        "Tab": "Tab",
+        "Page Up": "Pag Su",
+        "Page Down": "Pag Giù",
+        "Left Click": "Click Sinistro",
+        "Middle Click": "Click Centrale",
+        "Right Click": "Click Destro",
+        "Mouse Wheel Up": "Rotella Su",
+        "Mouse Wheel Down": "Rotella Giù",
+        "Advances dialogue and activates the interface.": "Avanza i dialoghi e conferma le scelte.",
+        "Advances dialogue without selecting choices.": "Avanza i dialoghi senza selezionare scelte.",
+        "Accesses the game menu.": "Apre il menu di gioco.",
+        "Skips dialogue while held down.": "Salta i dialoghi mentre è premuto.",
+        "Toggles dialogue skipping.": "Attiva/disattiva il salto dialoghi.",
+        "Rolls back to earlier dialogue.": "Torna ai dialoghi precedenti.",
+        "Rolls forward to later dialogue.": "Avanza ai dialoghi successivi.",
+        "Hides the user interface.": "Nasconde l'interfaccia di gioco.",
+        "Takes a screenshot.": "Scatta uno screenshot.",
+    }
+    _is_ddlc_standard = not hasattr(store, "plus_persistent")
+    if _is_ddlc_standard:
+        try:
+            _std_tr = renpy.game.script.translator.strings[None].translations
+            for _ek, _iv in _MEME_STD_UI_IT.items():
+                if _ek not in _std_tr:
+                    _std_tr[_ek] = _iv
+        except Exception:
+            pass
 
     _meme_tags = (
         " Letteralmente zero aura.",
@@ -262,6 +457,8 @@ init 999 python:
             s = _orig_replace_text(s)
         if not s:
             return s
+        if _is_ddlc_standard and s in _MEME_STD_UI_IT:
+            return _MEME_STD_UI_IT[s]
         orig_s = s
         for pattern, replacement in _meme_full_line_rules:
             s = pattern.sub(replacement, s)
@@ -730,13 +927,14 @@ init 999 python:
         "Music": "Musica & Meme",
         "Settings": "Impostazioni OS",
     }
-    try:
-        _tr_strings = renpy.game.script.translator.strings
-        for _lang_key in ("italian", None):
-            if _lang_key in _tr_strings and hasattr(_tr_strings[_lang_key], "translations"):
-                _tr_strings[_lang_key].translations.update(_MEME_VD_STRINGS_IT)
-    except Exception:
-        pass
+    if hasattr(store, "plus_persistent"):
+        try:
+            _tr_strings = renpy.game.script.translator.strings
+            for _lang_key in ("italian", None):
+                if _lang_key in _tr_strings and hasattr(_tr_strings[_lang_key], "translations"):
+                    _tr_strings[_lang_key].translations.update(_MEME_VD_STRINGS_IT)
+        except Exception:
+            pass
 
     # 6. Minigioco delle poesie moddato (130+ parole meme, Jackpot 67, Cursed, Combo, Reroll e Tarantella!)
     import random as _meme_random
