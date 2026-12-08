@@ -1,5 +1,7 @@
 # Doki Doki Club dei Meme 67! — Modpack & Launcher
 
+![Doki Doki Club dei Meme 67!](assets/menu_bg.png)
+
 Modpack italiana completa (parodia/meme) per **Doki Doki Literature Club Plus!** e **Doki Doki Literature Club! (Classico)**, completa di **Launcher `.exe` in stile Doki Doki** con switch istantaneo tra **Versione Moddata** e **Versione Vanilla (originale)**.
 
 ## Download Rapido (Consigliato)
@@ -33,6 +35,10 @@ Scarica il pacchetto completo pronto all'uso dalla sezione **Releases**:
   - Reskin completo di Login, Avatar `DUX`, BIOS, Taskbar, Menu Start e loghi delle app
   - **Dock Live sul Desktop** per cambiare sfondo Waifu, musica ed effetti sonori in 1 click
 - **Ambientazioni e Musiche custom** per menu, aula, strada, bunker RGB e laboratorio kebab.
+
+### Anteprima Virtual Desktop (WAIFU OS 67)
+
+![Virtual Desktop WAIFU OS 67](assets/desktop_waifu_os_67.png)
 
 ## Come Installare e Giocare
 
